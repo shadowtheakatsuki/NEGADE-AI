@@ -19,8 +19,8 @@ import {
   CheckCheck,
   ChevronRight,
 } from "lucide-react";
-import { Brand, Switches, Modal, useApp, download } from "./ui";
-import { Order, current } from "@/lib/engine";
+import { Brand, Switches, Modal, useApp, download, ChatChoices } from "./ui";
+import { Order } from "@/lib/engine";
 import { demo, blank, samples } from "@/lib/samples";
 import { defaults, Settings } from "./invoice";
 import Editor from "./editor";
@@ -79,7 +79,7 @@ export default function Desk({
   sample?: number;
   page: string;
 }) {
-  const { go, t, language, toggle, available, toast, label } = useApp();
+  const { go, t, language, toggle, available, toast } = useApp();
   const [mine, store] = useState<Store>(() =>
       page === "paste" && location.search.includes("new=1")
         ? { ...load(), selected: "" }
@@ -391,7 +391,7 @@ export default function Desk({
               ? t("Commands & orders", "ትዕዛዞች")
               : popup === "menu"
                 ? "ነጋዴ"
-                : t("Sample businesses", "ምሳሌዎች")
+                : t("Choose an example chat", "የውይይት ምሳሌ ይምረጡ")
           }
           close={() => show("")}
         >
@@ -405,12 +405,7 @@ export default function Desk({
               </div>
             </>
           ) : popup === "sample" ? (
-            samples.map((s, i) => (
-              <button key={i} className="chip" onClick={() => pick(i)}>
-                {t(s.name, s.am)} · {s.store} ·{" "}
-                {label(current(demo(i).steps).status)}
-              </button>
-            ))
+            <ChatChoices pick={pick} index={sample} />
           ) : (
             <>
               <input

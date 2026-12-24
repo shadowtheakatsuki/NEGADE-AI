@@ -2,6 +2,7 @@
 import { useEffect, useState } from "react";
 import { MotionConfig } from "motion/react";
 import { App } from "@/components/ui";
+import { sampleIndex } from "@/lib/samples";
 import Landing from "@/components/landing";
 import dynamic from "next/dynamic";
 const Desk = dynamic(() => import("@/components/desk"), {
@@ -20,7 +21,7 @@ export default function Home() {
     set(place());
     const params = new URLSearchParams(location.search),
       id = params.get("demo");
-    example(id && /^[0-3]$/.test(id) ? +id : undefined);
+    example(sampleIndex(id));
     const locale = params.get("lang"),
       theme = params.get("theme");
     let a = false,

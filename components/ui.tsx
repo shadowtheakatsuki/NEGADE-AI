@@ -17,6 +17,11 @@ import {
   Croissant,
   Headphones,
   Coffee,
+  Flower2,
+  BookOpen,
+  Footprints,
+  Utensils,
+  ChevronRight,
   Play,
   Pause,
   SkipBack,
@@ -130,7 +135,51 @@ export function Modal({
     </dialog>
   );
 }
-export const shops = [Shirt, Croissant, Headphones, Coffee];
+export const shops = [
+  Shirt,
+  Croissant,
+  Headphones,
+  Coffee,
+  Flower2,
+  BookOpen,
+  Footprints,
+  Utensils,
+];
+export function ChatChoices({
+  pick,
+  index,
+}: {
+  pick: (index: number) => void;
+  index?: number;
+}) {
+  const { t } = useApp();
+  return (
+    <div
+      className="chatChoices"
+      role="group"
+      aria-label={t("Example chats", "የውይይት ምሳሌዎች")}
+    >
+      {samples.map((sample, i) => {
+        const Icon = shops[i];
+        return (
+          <button
+            key={sample.store}
+            className={"chip caseButton" + (index === i ? " selected" : "")}
+            aria-pressed={index === undefined ? undefined : index === i}
+            onClick={() => pick(i)}
+          >
+            <Icon size={18} />
+            <span>
+              <strong>{t(sample.name, sample.am)}</strong>
+              <small>{t(sample.topic[0], sample.topic[1])}</small>
+            </span>
+            <ChevronRight size={14} />
+          </button>
+        );
+      })}
+    </div>
+  );
+}
 export function Picker({
   index,
   pick,
@@ -181,8 +230,11 @@ export function usePlayer(length: number, start = 0, auto = false) {
     [speed, rate] = useState(1),
     reduce = useReducedMotion();
   useEffect(() => {
-    if (reduce) pause(false);
-  }, [reduce]);
+    if (reduce) {
+      pause(false);
+      if (auto) set(length - 1);
+    }
+  }, [reduce, auto, length]);
   useEffect(() => {
     if (!play) return;
     if (i >= length - 1) {

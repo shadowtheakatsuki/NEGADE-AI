@@ -1,0 +1,235 @@
+.starterChoices {
+  padding-top: 2px;
+}
+.starterChoices .wrap {
+  gap: 7px;
+  margin-top: 8px;
+}
+.starterChoices .chip {
+  font-size: 13px;
+  gap: 6px;
+  padding: 0 10px;
+  min-height: 44px;
+}
+.starterChoices .chip small {
+  font-size: 11px;
+  color: var(--lime);
+}
+.nextChat span small {
+  display: none;
+}
+.demoTop .nextChat {
+  color: var(--lime);
+  font-size: 13px;
+  gap: 6px;
+  white-space: nowrap;
+  padding-inline: 6px;
+  border-radius: 8px;
+}
+.nextChat:hover {
+  background: var(--tint);
+}
+.nextChat svg {
+  transition: transform 160ms ease-out;
+}
+.nextChat:hover svg {
+  transform: translateX(2px);
+}
+.demo .changeCue {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  margin: 0 4%;
+  padding: 0 0 15px;
+  font-size: 13px;
+  line-height: 1.45;
+  color: var(--sub);
+}
+.changeCue svg {
+  color: var(--lime);
+  flex: none;
+}
+.changeCue b {
+  font: 500 12px var(--mono);
+  white-space: nowrap;
+  margin-left: auto;
+  color: var(--lime);
+}
+.demo .demoBody {
+  min-height: 396px;
+  padding-bottom: 16px;
+}
+.slip.voided .billitem,
+.strikeItem {
+  text-decoration: line-through;
+  opacity: 0.62;
+}
+.cancelStamp {
+  color: #983927;
+  background: #fbe6e1;
+  border: 1px solid #e3b4ad;
+  font-weight: 650;
+  text-align: center;
+  padding: 7px;
+  border-radius: 6px;
+}
+.chatChoices {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+.chatChoices .caseButton {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  justify-content: flex-start;
+  white-space: normal;
+  border-radius: 12px;
+  min-height: 68px;
+  padding: 10px 12px;
+  text-align: left;
+}
+.caseButton > svg:first-child {
+  color: var(--lime);
+  flex-shrink: 0;
+}
+.caseButton > svg:last-child {
+  margin-left: auto;
+  flex-shrink: 0;
+  opacity: 0.55;
+}
+.caseButton strong {
+  display: block;
+  font-size: 14px;
+  font-weight: 600;
+}
+.caseButton small {
+  display: block;
+  font-weight: 400;
+  color: var(--sub);
+  font-size: 12px;
+  line-height: 1.4;
+  margin-top: 2px;
+}
+.caseButton.selected > svg:last-child {
+  opacity: 1;
+}
+#product .caseQuote {
+  display: grid;
+  gap: 8px;
+  margin-bottom: 4px;
+}
+.caseQuote small {
+  color: var(--lime);
+  font-weight: 550;
+}
+.caseQuote blockquote {
+  font: 600 clamp(19px, 1.7vw, 26px)/1.3 var(--display);
+  letter-spacing: -0.03em;
+}
+:lang(am) .caseQuote blockquote {
+  letter-spacing: normal;
+}
+#product .chatResult p {
+  font-size: 14px;
+  line-height: 1.6;
+}
+.chatResult .stack p small {
+  display: block;
+  font-size: 11px;
+  line-height: 1.4;
+}
+.chatResult .keyMessage {
+  border-left: 2px solid var(--lime);
+  padding-left: 10px;
+  color: var(--text);
+}
+@media (max-width: 1150px) {
+  #product.split {
+    gap: 5%;
+  }
+  .chatChoices .caseButton {
+    gap: 8px;
+    padding-inline: 10px;
+  }
+  .caseButton > svg:last-child {
+    display: none;
+  }
+}
+@media (max-width: 680px) {
+  .demoTop .nextChat {
+    font-size: 12px;
+    gap: 4px;
+    margin-left: auto;
+    padding: 0 2px;
+  }
+  .demo .demoTop {
+    gap: 7px;
+  }
+  .nextChat span small {
+    display: block;
+    font-size: 10px;
+    color: var(--sub);
+    text-align: left;
+    line-height: 1.4;
+  }
+  .demoTop .sampleLabel {
+    display: none;
+  }
+  .demoTop .picker {
+    max-width: 54%;
+    gap: 5px;
+    font-size: 11px;
+    line-height: 1.4;
+  }
+  .demoTop .picker svg {
+    flex-shrink: 0;
+  }
+  .demo .demoBody {
+    min-height: 330px;
+    padding-bottom: 12px;
+  }
+  .demo .changeCue {
+    font-size: 12px;
+    padding-bottom: 12px;
+    gap: 7px;
+    min-height: 48px;
+  }
+  .demo .changeCue b {
+    font-size: 10px;
+    white-space: normal;
+    max-width: 103px;
+    text-align: right;
+  }
+  .changeCue span {
+    flex: 1;
+  }
+  .chatChoices .caseButton {
+    gap: 7px;
+    padding: 9px 8px;
+    min-height: 64px;
+  }
+  .caseButton strong {
+    font-size: 13px;
+  }
+  .caseButton small {
+    font-size: 11px;
+  }
+  .caseButton svg:first-child {
+    width: 15px;
+  }
+}
+@media (max-width: 425px) {
+  dialog .chatChoices .caseButton {
+    padding: 8px;
+    gap: 4px;
+  }
+  dialog .caseButton > svg:first-child {
+    display: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .nextChat:hover svg {
+    transform: none;
+  }
+}

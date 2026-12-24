@@ -11,7 +11,7 @@ import {
   replay,
   Step,
 } from "../lib/engine";
-import { demo, manual } from "../lib/samples";
+import { demo, manual, samples, sampleIndex } from "../lib/samples";
 import { rules } from "../lib/rules";
 for (const [i, c] of dataset.entries())
   test(c.group + " " + i, () => {
@@ -167,9 +167,63 @@ test("invalid payment amount cannot reduce balance", () => {
     360000,
   );
 });
+test("every sample URL resolves to a distinct prepared transcript", () => {
+  assert.equal(new Set(samples.map((_, i) => demo(i).id)).size, samples.length);
+  for (const [i, sample] of samples.entries()) {
+    assert.equal(sampleIndex(String(i)), i);
+    assert.ok(sample.rows[sample.focus].text.length > 0);
+    assert.ok(sample.rows[sample.focus].actions.length > 0);
+    const steps = demo(i).steps;
+    assert.equal(current(steps).issues.length, i === 2 ? 1 : 0);
+    assert.equal(current(steps).paid, 0);
+    for (const s of steps) assert.equal(s.origin, "sample");
+  }
+  for (const id of [
+    null,
+    "",
+    "-1",
+    String(samples.length),
+    "0a",
+    "2.5",
+    "00",
+    " 3",
+  ])
+    assert.equal(sampleIndex(id), undefined);
+});
+test("flower chat doubles the quantity before pickup removes delivery", () => {
+  const states = replay(demo(4).steps);
+  assert.deepEqual(
+    states.map((r) => r.total),
+    [0, 110000, 210000, 200000],
+  );
+  assert.equal(states[3].method, "Pickup");
+  assert.equal(states[3].lines[0].refs.qty, 2);
+});
+test("bookshop discount is applied once across the full order", () => {
+  const r = current(demo(5).steps);
+  assert.equal(r.subtotal, 70000);
+  assert.equal(r.discount, 10000);
+  assert.equal(r.refs.discount, 3);
+  assert.equal(r.due, 60000);
+});
+test("shoe exchange keeps the quantity and records the new seller price", () => {
+  const states = replay(demo(6).steps);
+  assert.equal(states[1].lines[0].name, "Sneakers · 38");
+  assert.equal(states[2].total, states[1].total);
+  assert.equal(states[3].lines.length, 1);
+  assert.equal(states[3].lines[0].qty, 1);
+  assert.deepEqual(states[3].lines[0].refs, { qty: 0, name: 2, price: 3 });
+});
+test("cancelled lunch retains its evidence and removes the payable amount", () => {
+  const states = replay(demo(7).steps);
+  assert.equal(states[2].total, 42000);
+  assert.equal(states[3].status, "Cancelled");
+  assert.equal(states[3].refs.state, 3);
+  assert.equal(states[3].due, 0);
+});
 test("separate samples with expected totals", () => {
   assert.deepEqual(
-    [0, 1, 2, 3].map((i) => current(demo(i).steps).total),
-    [360000, 102000, 220000, 405000],
+    samples.map((_, i) => current(demo(i).steps).total),
+    [360000, 102000, 220000, 405000, 200000, 60000, 185000, 0],
   );
 });

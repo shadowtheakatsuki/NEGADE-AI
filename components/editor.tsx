@@ -40,7 +40,7 @@ import {
   mask,
   parse,
 } from "@/lib/engine";
-import { manual, local } from "@/lib/samples";
+import { manual, local, samples } from "@/lib/samples";
 import { rules } from "@/lib/rules";
 import { OrderPanel } from "./order";
 import { Invoice, Settings } from "./invoice";
@@ -900,6 +900,33 @@ export default function Editor({
                   "በየመስመሩ አንድ መልእክት ይጻፉ። ሻጭ: ወይም ገዢ: ብለው ይጀምሩ።",
                 )}
               </p>
+              {!n && edit < 0 && !bulk.trim() && (
+                <div className="starterChoices">
+                  <small>
+                    {t("No chat handy? Open a sample", "ውይይት ከሌለዎት ምሳሌ ይክፈቱ")}
+                  </small>
+                  <div className="wrap">
+                    {[5, 4, 6].map((id, k) => (
+                      <button
+                        key={id}
+                        className="chip"
+                        onClick={() => pick(id)}
+                      >
+                        {t(samples[id].name, samples[id].am)}{" "}
+                        <small>
+                          {
+                            [
+                              t("English", "እንግሊዝኛ"),
+                              "አማርኛ",
+                              t("Mixed", "ድብልቅ"),
+                            ][k]
+                          }
+                        </small>
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              )}
               <textarea
                 aria-label="Conversation"
                 autoFocus
@@ -946,7 +973,7 @@ export default function Editor({
                     sample();
                   }}
                 >
-                  {t("Try demo", "ምሳሌ ይሞክሩ")}
+                  {t("Browse all example chats", "ሁሉንም የውይይት ምሳሌዎች ይመልከቱ")}
                 </button>
               </div>
             </>

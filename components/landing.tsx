@@ -34,7 +34,17 @@ import {
 } from "lucide-react";
 import { HeroSurface, FeatureGrid } from "./motion";
 import { motion, AnimatePresence } from "motion/react";
-import { Brand, Picker, Switches, useApp, usePlayer, Count, Modal } from "./ui";
+import {
+  Brand,
+  Picker,
+  Switches,
+  useApp,
+  usePlayer,
+  Count,
+  Modal,
+  ChatChoices,
+  shops,
+} from "./ui";
 import { current, replay, money, Step, RecordState } from "@/lib/engine";
 import { demo, samples, local } from "@/lib/samples";
 import { pdf, defaults } from "./invoice";
@@ -55,8 +65,9 @@ function Weave() {
     </svg>
   );
 }
-function Product({ name }: { name: string }) {
-  if (!name.includes("hoodie")) return <ReceiptText size={22} />;
+function Product({ name, index }: { name: string; index: number }) {
+  const Icon = shops[index];
+  if (!name.includes("hoodie")) return <Icon size={20} />;
   return (
     <svg
       className="hoodie"
@@ -88,16 +99,16 @@ function Slip({
   source: (n: number) => void;
   trace: (source?: number, row?: HTMLElement) => void;
 }) {
-  const { t, go } = useApp();
+  const { t, go, label } = useApp();
+  const cancelled = r.state === "Cancelled";
   return (
-    <div className="slip">
+    <div className={"slip" + (cancelled ? " voided" : "")}>
       <div className="between">
         <strong>{t("Order summary", "የትዕዛዝ ማጠቃለያ")}</strong>
         <ReceiptText size={18} />
       </div>
       <div className="slipId">
-        #NG-{1048 + index} ·{" "}
-        {r.status === "Needs review" ? t("Review", "ይከልሱ") : t("Draft", "ረቂቅ")}
+        #NG-{1048 + index} · {label(r.status)}
       </div>
       <div className="dash" />
       <AnimatePresence initial={false}>
@@ -120,7 +131,7 @@ function Slip({
               source(l.refs.name);
             }}
           >
-            <Product name={l.name} />
+            <Product name={l.name} index={index} />
             <span>
               {l.name}
               <small>
@@ -142,13 +153,32 @@ function Slip({
               : "—"}
         </b>
       </div>
+      {r.discount > 0 && (
+        <div className="between">
+          <span>{t("Discount", "ቅናሽ")}</span>
+          <b>−{money(r.discount)}</b>
+        </div>
+      )}
       <div className="between billtotal">
         <b>{t("Total", "ጠቅላላ")}</b>
         <strong>
-          <Count value={r.total} /> <small>ETB</small>
+          {r.lines.some((l) => l.price === null) ? (
+            t("Pending", "ይጠበቃል")
+          ) : (
+            <>
+              <Count value={r.total} /> <small>ETB</small>
+            </>
+          )}
         </strong>
       </div>
-      {r.claimed > 0 ? (
+      {cancelled ? (
+        <div className="cancelStamp">{t("Order cancelled", "ትዕዛዙ ተሰርዟል")}</div>
+      ) : r.issues.some((issue) => issue.qty) ? (
+        <button className="verify" onClick={() => go("workspace", index)}>
+          <CircleHelp size={14} />
+          {t("Choose the item", "ምርት ይምረጡ")}
+        </button>
+      ) : r.claimed > 0 ? (
         <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }}>
           <div className="between">
             {t("Reported paid", "ተልኳል የተባለ")}
@@ -169,11 +199,105 @@ function Slip({
     </div>
   );
 }
+function ChangeCue({
+  index,
+  step,
+  states,
+}: {
+  index: number;
+  step: number;
+  states: RecordState[];
+}) {
+  const { t, label } = useApp(),
+    scenario = samples[index],
+    r = states[step],
+    prev = states[step - 1];
+  const change =
+    step === scenario.focus
+      ? t(scenario.lesson[0], scenario.lesson[1])
+      : !step
+        ? t(
+            "Order started. Waiting for the seller’s price.",
+            "ትዕዛዙ ተጀምሯል። የሻጩ ዋጋ ይጠበቃል።",
+          )
+        : step === 1
+          ? t(
+              "Seller’s prices applied to the order.",
+              "የሻጩ ዋጋ በትዕዛዙ ላይ ተመዝግቧል።",
+            )
+          : r.claimed > 0
+            ? t(
+                "Payment reported. Verify it before counting it as paid.",
+                "ክፍያ ተገልጿል። መግባቱን ያረጋግጡ።",
+              )
+            : r.method === "Pickup" && prev?.method !== "Pickup"
+              ? t(
+                  "Customer pickup. No delivery fee.",
+                  "ደንበኛው በአካል ይወስዳል። የማድረሻ ክፍያ የለም።",
+                )
+              : r.changes.map(label).join(" · ");
+  const changed =
+    prev && prev.lines.every((l) => l.price !== null) && r.total !== prev.total;
+  return (
+    <div className="changeCue" role="status" aria-atomic="true">
+      <Activity size={16} aria-hidden />
+      <motion.span
+        key={step}
+        initial={{ opacity: 0 }}
+        animate={{ opacity: 1 }}
+        transition={{ duration: 0.18 }}
+      >
+        {change}
+      </motion.span>
+      {changed && (
+        <b>
+          {money(prev.total)} → {money(r.total)} ETB
+        </b>
+      )}
+    </div>
+  );
+}
 function Demo({ index, pick }: { index: number; pick: (n: number) => void }) {
-  const { go, t } = useApp(),
+  const { go, t } = useApp();
+  return (
+    <div className="demo">
+      <div className="demoTop between">
+        <Picker index={index} pick={pick} />
+        <span className="row sampleLabel">
+          <i />
+          {t("Sample", "ምሳሌ")} {index + 1}/{samples.length}
+        </span>
+        <button
+          className="nextChat"
+          onClick={() => pick((index + 1) % samples.length)}
+        >
+          <span>
+            <small aria-hidden>
+              {t("Sample", "ምሳሌ")} {index + 1}/{samples.length}
+            </small>
+            {t("Next chat", "ቀጣይ ውይይት")}
+          </span>
+          <ArrowRight size={15} />
+        </button>
+        <button
+          title={t("Open in workspace", "በስራ ቦታ ክፈት")}
+          aria-label="Open in workspace"
+          onClick={() => go("workspace", index)}
+          className="icon"
+        >
+          <ArrowUpRight />
+        </button>
+      </div>
+      <ChatReplay key={index} index={index} />
+    </div>
+  );
+}
+function ChatReplay({ index }: { index: number }) {
+  const { t } = useApp(),
     { steps } = demo(index),
-    { i, jump, controls } = usePlayer(steps.length, 2, true);
-  const r = replay(steps)[i];
+    { i, jump, controls } = usePlayer(steps.length, index === 0 ? 2 : 1, true);
+  const states = replay(steps),
+    r = states[i];
   const [link, setLink] = useState<{
     step: number;
     source: number;
@@ -204,22 +328,7 @@ function Demo({ index, pick }: { index: number; pick: (n: number) => void }) {
     });
   }
   return (
-    <div className="demo">
-      <div className="demoTop between">
-        <Picker index={index} pick={pick} />
-        <span className="row sampleLabel">
-          <i />
-          {t("Sample replay", "የምሳሌ ድጋሚ ማጫወቻ")}
-        </span>
-        <button
-          title={t("Open in workspace", "በስራ ቦታ ክፈት")}
-          aria-label="Open in workspace"
-          onClick={() => go("workspace", index)}
-          className="icon"
-        >
-          <ArrowUpRight />
-        </button>
-      </div>
+    <>
       <div className="demoBody">
         <div className="chat">
           <div className="row cap">
@@ -272,8 +381,9 @@ function Demo({ index, pick }: { index: number; pick: (n: number) => void }) {
           <Slip r={r} index={index} source={jump} trace={trace} />
         </div>
       </div>
+      <ChangeCue index={index} step={i} states={states} />
       <div className="demoFoot">{controls}</div>
-    </div>
+    </>
   );
 }
 function Showcase() {
@@ -289,6 +399,7 @@ function Showcase() {
     [q, choose] = useState("");
   const { steps } = demo(idx),
     r = current(steps),
+    scenario = samples[idx],
     player = usePlayer(5, 2);
   const buttons = [
     t("Paste your conversation", "ውይይቱን ይለጥፉ"),
@@ -303,30 +414,42 @@ function Showcase() {
           <h2>{t("From conversation to commerce.", "ከውይይት ወደ ንግድ።")}</h2>
           <p>
             {t(
-              "Your customers chat. NEGADÉ handles the rest.",
-              "ደንበኞችዎ ይጽፋሉ። ነጋዴ ቀሪውን ይሰራል።",
+              "Pick a chat. See which message changed the order.",
+              "ውይይት ይምረጡ። ትዕዛዙን የቀየረውን መልዕክት ይመልከቱ።",
             )}
           </p>
-          <div className="wrap">
-            {samples.map((s, i) => (
-              <button
-                key={i}
-                className={i === idx ? "chip selected" : "chip"}
-                onClick={() => pick(i)}
-              >
-                {t(s.name, s.am)}
-              </button>
-            ))}
-          </div>
+          <ChatChoices
+            index={idx}
+            pick={(n) => {
+              pick(n);
+              if (window.matchMedia("(max-width:920px)").matches)
+                document
+                  .getElementById("sampleResult")
+                  ?.scrollIntoView({ block: "nearest" });
+            }}
+          />
           <button className="link" onClick={() => go("workspace", idx)}>
             {t("Explore this order", "ትዕዛዙን ይመልከቱ")} <ArrowRight />
           </button>
         </div>
-        <div className="surface stack">
+        <div
+          id="sampleResult"
+          className="surface stack chatResult"
+          aria-live="polite"
+        >
+          <div className="caseQuote">
+            <small>
+              {t(scenario.name, scenario.am)} ·{" "}
+              {t(scenario.topic[0], scenario.topic[1])}
+            </small>
+            <blockquote>“{steps[scenario.focus].text}”</blockquote>
+            <p>{t(scenario.lesson[0], scenario.lesson[1])}</p>
+          </div>
           <div className="seg">
             {[t("Chat", "ውይይት"), t("Order", "ትዕዛዝ")].map((s, i) => (
               <button
                 key={s}
+                aria-pressed={+!raw === i}
                 className={+!raw === i ? "selected" : ""}
                 onClick={() => flip(!i)}
               >
@@ -341,12 +464,32 @@ function Showcase() {
             className="stack"
           >
             {raw ? (
-              steps.map((s) => <p key={s.id}>{s.text}</p>)
+              steps.map((s, j) => (
+                <p
+                  key={s.id}
+                  className={scenario.focus === j ? "keyMessage" : ""}
+                >
+                  <small>
+                    {s.role === "Seller"
+                      ? t("Seller", "ሻጭ")
+                      : t("Customer", "ገዢ")}
+                  </small>
+                  {s.text}
+                </p>
+              ))
             ) : (
               <>
-                <h3>{samples[idx].store}</h3>
+                <div className="between wrap">
+                  <h3>{samples[idx].store}</h3>
+                  <small>{label(r.status)}</small>
+                </div>
                 {r.lines.map((l) => (
-                  <div className="between" key={l.name}>
+                  <div
+                    className={
+                      r.state === "Cancelled" ? "between strikeItem" : "between"
+                    }
+                    key={l.name}
+                  >
                     {l.qty} × {l.name}
                     <b>{money(l.qty * l.price!)} ETB</b>
                   </div>
@@ -355,8 +498,22 @@ function Showcase() {
                   {label(r.method)}
                   <span>{money(r.fee)} ETB</span>
                 </div>
-                <h3 className="accent">{money(r.total)} ETB</h3>
-                <small>{r.changes.map(label).join(" · ")}</small>
+                {!!r.discount && (
+                  <div className="between">
+                    {t("Discount", "ቅናሽ")}
+                    <b>−{money(r.discount)} ETB</b>
+                  </div>
+                )}
+                <div className="between">
+                  <b>{t("Total", "ጠቅላላ")}</b>
+                  <h3 className="accent">{money(r.total)} ETB</h3>
+                </div>
+                {!!r.claimed && (
+                  <small className="warn">
+                    {t("Payment to verify", "የሚረጋገጥ ክፍያ")} · {money(r.claimed)}{" "}
+                    ETB
+                  </small>
+                )}
               </>
             )}
           </motion.div>
@@ -782,7 +939,7 @@ export default function Landing() {
               )}
             </small>
           </div>
-          <Demo key={idx} index={idx} pick={pick} />
+          <Demo index={idx} pick={pick} />
         </section>
       </HeroSurface>
       <div className="channels">

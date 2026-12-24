@@ -1,4 +1,5 @@
 import { localAnalysis } from "./local-analysis.mjs";
+import { examples } from "./examples.mjs";
 import { motionChecks } from "./motion.mjs";
 import { interactions } from "./interactions.mjs";
 import { test } from "@playwright/test";
@@ -8,6 +9,10 @@ test("shared locales, sample review and consent", async ({ page }) => {
   test.setTimeout(80000);
   await page.setViewportSize({ width: 1440, height: 940 });
   await localAnalysis(page, process.env.PREVIEW_URL || "http://localhost:3000");
+});
+test("all example chats and their order changes", async ({ page }) => {
+  test.setTimeout(120000);
+  await examples(page, process.env.PREVIEW_URL || "http://localhost:3000");
 });
 test("merchant workflow", async ({ page }) => {
   test.setTimeout(120000);

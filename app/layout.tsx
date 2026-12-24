@@ -4,6 +4,7 @@ import "@fontsource-variable/geist-mono";
 import "@fontsource-variable/noto-sans-ethiopic";
 import "./style.css";
 import "./interaction.css";
+import "./examples.css";
 export const metadata = {
   title: "NEGADÉ AI · ነጋዴ — From conversation to commerce",
   description:
