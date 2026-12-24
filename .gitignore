@@ -1,0 +1,16 @@
+node_modules/
+.next/
+.env*
+!.env.example
+*.tsbuildinfo
+next-env.d.ts
+test-results/
+playwright-report/
+*.log
+.vercel/
+*.pem
+*.key
+*.p12
+*.pfx
+.DS_Store
+Thumbs.db

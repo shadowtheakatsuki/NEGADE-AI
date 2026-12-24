@@ -1,0 +1,27 @@
+# Prompting journey · 24 December 2026
+One working session. The human brief named NEGADÉ AI, specified the Ethiopian merchant use case, stack, brand palette, sample dialogue, priority order, credit and no-publication boundary. Its implementation directive was “Implement the actual application.” The same brief supplied the later critique prompt “Now act as an extremely critical senior product designer and frontend engineer reviewing this application before a major product launch.” These are excerpts, not separate interactions.
+
+## Environment
+Codex inspected the Windows workspace. No existing NEGADÉ project was apparent. Node 22.18 was present, npm was located alongside Node but missing from PATH. Permanent directories rejected creation. Used the writable per-user Temp folder. npm defaulted to offline and direct npm install failed. Prepared an isolated offline cache of public registry artifacts. No Gemini key detected.
+## Design decisions
+Build around an interactive receipt with a physical tear edge on a dark chat surface. Share a single event reducer between the sample, merchant editor, playback and lab. Keep verified payments outside model vocabulary. Use a local browser workspace to avoid sign-up and sample contamination.
+
+## Implementation
+Codex wrote the reducer, four sample scripts, prompts, server route, bilingual interface, PDF renderer, merchant tools and scenario set. Prompt source is lib/prompt.ts, including examples. No separate AI was asked to generate test results. Gemini was not called with a live key.
+npm metadata cache needed the expected request header. Child process creation failed for TypeScript CLI and tsx, so Next uses worker threads and the TypeScript API. For local unit checks, compiled TypeScript with tsc and executed the emitted tests with Node.
+## Browser investigation
+Installed Chrome could not open its normal process channels inside the sandbox. Chromium headless 159 stopped on a Mojo channel error. A dedicated Chrome for Testing headless 131 instance with JIT disabled worked with Playwright over loopback CDP. The first landing review showed receipt layout shift and a detached connector. Increased receipt reserves and aligned the active chat bubble. Found and corrected an off-by-one jump after editing, where the player used the old timeline length. Added a local rules option to keep new-chat analysis useful without credentials.
+## Verification
+Checked 39 initial unit cases, an end-to-end merchant workflow and a 56-combination responsive matrix. The first matrix attempt hit an ambiguous alert selector shared with Next’s route announcer. Scoped the check to the dialog and reran. Visually inspected desktop and mobile captures, plus the Amharic PDF rasterized with PDFium.
+
+## Final review and handoff
+
+The next checks covered amount evidence, duplicate events, ambiguity and invalid payments. The first ambiguity test accidentally used a literal backslash-n instead of a line break and was corrected. The SDK boundary test replaced HTTP with synthetic responses, including malformed source IDs and an attempted model payment verification. All 43 domain tests and the SDK test passed.
+
+The independent interaction script exposed a real visibility conflict between the Tailwind collapse utility and the sidebar button. Renamed the class, corrected the message scroll offset, added a resize observer and checked the guided tour and manual order path again. Polished the feature gallery with stock segments, a receipt, a payment progress bar and correction totals. Rebuilt, reran the workflow, layout and interaction functions on the production server, and recaptured screenshots. All three functions passed. The keyless HTTP tests were run separately so they would not consume the preview rate limit.
+
+The initial brief requested deployment preparation only. Codex initialized a local Git repository, prepared a source archive and left external publication and submission untouched.
+
+## Motion polish and version control
+
+The follow-up request asked for cleaner pointer and hover interactions and authorized publishing the source to a new public GitHub repository. Codex added spring motion to the woven background, localized highlights to the feature cards, and traced hovered invoice lines to their actual source bubbles. The timeline can preview an event by pointer or keyboard without seeking. A review screenshot exposed a misleading zero on unpriced previews, which now show “Price pending”. The new browser test exercises pointer and keyboard interaction, reduced motion and the distinction between previewing and changing playback.

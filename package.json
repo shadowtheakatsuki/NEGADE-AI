@@ -1,0 +1,44 @@
+{
+  "name": "negade-ai",
+  "private": true,
+  "version": "1.0.0",
+  "scripts": {
+    "dev": "next dev --webpack",
+    "build": "next build --webpack",
+    "start": "next start",
+    "test": "tsx --test tests/*.test.ts",
+    "lint": "eslint app components lib tests",
+    "typecheck": "tsc --noEmit",
+    "e2e": "playwright test"
+  },
+  "dependencies": {
+    "next": "^16.0.0",
+    "react": "^19.2.0",
+    "react-dom": "^19.2.0",
+    "motion": "^12",
+    "lucide-react": "^0.577.0",
+    "recharts": "^3",
+    "react-is": "^19.2.0",
+    "zod": "^4",
+    "@google/genai": "^1.40.0",
+    "@fontsource-variable/geist": "^5",
+    "@fontsource-variable/geist-mono": "^5",
+    "@fontsource-variable/space-grotesk": "^5",
+    "@fontsource-variable/noto-sans-ethiopic": "^5",
+    "jspdf": "^4",
+    "sharp": "^0.34.5"
+  },
+  "devDependencies": {
+    "typescript": "^5.9",
+    "@types/node": "^22",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "tailwindcss": "^4",
+    "@tailwindcss/postcss": "^4",
+    "eslint": "^9",
+    "eslint-config-next": "^16",
+    "tsx": "^4",
+    "@playwright/test": "^1",
+    "prettier": "^3"
+  }
+}

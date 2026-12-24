@@ -1,0 +1,201 @@
+/* Keep hit targets still. The motion lives in the illustration, highlights and icons. */
+.wovenField {
+  position: absolute;
+  inset: 0 -16px;
+  z-index: -1;
+  pointer-events: none;
+}
+.nav nav > :is(a, button) {
+  position: relative;
+}
+.nav nav > :is(a, button)::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 4px;
+  height: 2px;
+  background: var(--lime);
+  border-radius: 4px;
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 180ms ease-out;
+}
+.nav nav > :is(a, button):is(:hover, :focus-visible)::after {
+  transform: scaleX(1);
+}
+.features article {
+  position: relative;
+  isolation: isolate;
+  transition:
+    border-color 0.2s,
+    box-shadow 0.2s;
+}
+.features article:focus-within {
+  border-color: color-mix(in srgb, var(--lime) 60%, var(--line));
+}
+.demo .bubble[data-trace="true"] {
+  border-color: var(--lime);
+  background: color-mix(in srgb, var(--lime) 13%, var(--surface));
+  box-shadow: 0 0 0 3px var(--tint);
+}
+.demo:has(.bubble[data-trace="true"]) .bubble.active:not([data-trace="true"]) {
+  border-color: var(--line);
+  box-shadow: none;
+}
+.slip .billitem:is(:hover, :focus-visible) {
+  color: #294915;
+  background: #e2eed3;
+}
+.demo .bridge[data-linked="true"] > svg:last-child {
+  color: var(--bg);
+  background: var(--lime);
+}
+.track button:is(:hover, :focus-visible) {
+  background: var(--high);
+  border-color: var(--lime);
+  color: var(--text);
+}
+.track button:focus-visible {
+  outline-offset: -3px;
+}
+.timeline .change .previewLabel {
+  font-size: inherit;
+  color: var(--lime);
+}
+.timeline .change span {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.desk button.orderList {
+  border-radius: 8px;
+  padding-inline: 10px;
+}
+.desk .orderList.labels {
+  padding-inline: 10px;
+}
+.desk button.orderList:is(:hover, :focus-visible) {
+  background: var(--tint);
+}
+.case:focus-within,
+.case:has(details[open]) {
+  border-color: color-mix(in srgb, var(--lime) 32%, var(--line));
+}
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .features article::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    z-index: -1;
+    opacity: 0;
+    pointer-events: none;
+    background: radial-gradient(
+      230px circle at var(--pointer-x, 50%) var(--pointer-y, 50%),
+      var(--tint),
+      transparent
+    );
+    transition: opacity 210ms ease;
+  }
+  .features article:hover::before {
+    opacity: 1;
+  }
+  .features article:hover {
+    border-color: color-mix(in srgb, var(--lime) 30%, var(--line));
+    box-shadow: 0 10px 24px #0000000c;
+  }
+  :is(
+      .btn,
+      .link,
+      .icon,
+      .steps button,
+      .orderList,
+      .track button,
+      .play,
+      .billitem,
+      aside nav button,
+      .brand
+    )
+    > svg,
+  .features article h3 svg,
+  .demo .bridge > svg:last-child {
+    transition:
+      translate 0.2s cubic-bezier(0.2, 0.75, 0.3, 1),
+      scale 0.2s,
+      rotate 0.22s,
+      background-color 0.18s,
+      color 0.18s;
+  }
+  .nav .btn:hover > svg,
+  .closing .btn:hover > svg,
+  .orderList:hover > svg,
+  .demoTop .icon:hover > svg {
+    translate: 2px -2px;
+  }
+  .link:hover > svg:last-child,
+  .steps button:hover > svg,
+  .actions .btn:first-child:hover > svg {
+    translate: 3px 0;
+  }
+  .features article:hover h3 svg,
+  .billitem:hover .hoodie,
+  .play:hover > svg,
+  .track button:hover > svg {
+    scale: 1.11;
+  }
+  .brand:hover > svg {
+    rotate: -5deg;
+  }
+  aside nav button:hover > svg {
+    translate: 2px 0;
+  }
+  .player button[aria-label="Replay"]:hover > svg {
+    rotate: -42deg;
+  }
+  .demo .bridge[data-linked="true"] > svg:last-child {
+    rotate: 10deg;
+    scale: 1.06;
+  }
+  .demo .bubble {
+    transition:
+      background-color 0.18s,
+      border-color 0.18s,
+      box-shadow 0.18s,
+      color 0.18s;
+  }
+  .demo .bubble:hover {
+    border-color: var(--lime);
+  }
+  .player input[type="range"]::-webkit-slider-thumb {
+    transition: box-shadow 0.16s;
+  }
+  .player input[type="range"]:hover::-webkit-slider-thumb {
+    box-shadow: 0 0 0 7px var(--tint);
+  }
+  .track button.active {
+    animation: event-selected 0.32s ease-out;
+  }
+  @keyframes event-selected {
+    from {
+      box-shadow: inset 0 0 0 16px var(--tint);
+    }
+    to {
+      box-shadow: inset 0 0 0 0 transparent;
+    }
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .wovenField {
+    transform: none !important;
+  }
+  .nav nav > :is(a, button)::after {
+    transition: none;
+  }
+}
+@media (max-width: 800px) {
+  .timeline .change span {
+    white-space: normal;
+  }
+  .desk button.orderList {
+    padding-inline: 3px;
+  }
+}
