@@ -22,7 +22,7 @@ NEGADÉ accepts pasted messages and chat screenshots. Merchants review speaker l
 
 The model proposes changes. A separate TypeScript reducer calculates in integer santim. Evidence comes directly from the transcript. A customer cannot confirm a payment. In the clothing example a reported 1,000 ETB transfer leaves 3,600 ETB due until a merchant confirms receipt. The interface shows the conditional balance of 2,600 ETB separately.
 
-The Next.js app uses React, Motion, local fonts, Recharts, Zod, the Google Gen AI SDK and jsPDF. The configured default is Gemini 3.5 Flash. Codex assisted implementation and testing. The live model has not been evaluated in this build session. Four prepared business examples and a small offline parser require no key.
+The Next.js app uses React, Motion, local fonts, Recharts, Zod, the Google Gen AI SDK and jsPDF. The configured default is Gemini 3.5 Flash. Codex assisted implementation and testing. The live model has not been evaluated in this build session. Eight prepared business examples and a small offline parser require no key.
 
 ## Impact and measurement
 
@@ -35,5 +35,5 @@ Ambiguous references and mixed-language price changes require explicit review. P
 ## Submission checklist
 
 - Open the public site and repository from a signed-out browser. Confirm the README links resolve and the deployment matches the intended revision.
-- Verify the four demos on a clean browser. Check the local calculation lab and show live results only after actually running them.
+- Verify the eight demos on a clean browser. Check the local calculation lab and show live results only after actually running them.
 - Record the walkthrough in [demo-script.md](demo-script.md).

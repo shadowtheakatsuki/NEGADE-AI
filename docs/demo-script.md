@@ -2,6 +2,10 @@
 
 Record a clean browser window at 1440 × 960 or larger. Use the prepared examples, clear unrelated tabs and keep real customer details and secrets off screen. Set zoom to 100%. Check download permissions. Use the built-in 30s tour or follow the sequence below. No publication or recording is included.
 
+## Quick introduction
+
+Choose **Next chat** on the homepage. In the bakery chat the customer removes the cake and switches to pickup in one message. Watch the delivery fee disappear. Choose the electronics shop, then **Choose the item**. Show how the merchant resolves an unclear quantity before the invoice changes.
+
 ## 60 seconds
 
 | Time | Action and narration |

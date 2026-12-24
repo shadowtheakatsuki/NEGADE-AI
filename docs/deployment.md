@@ -4,7 +4,7 @@
 
 ## First visit
 
-No setup is needed to replay an example. Start with the [clothing demo](https://negade-ai.vercel.app/workspace?demo=0). Select **Analyse** to view the order immediately. Then open the [electronics shop](https://negade-ai.vercel.app/workspace?demo=2) and decide which item the customer wants four of. Demo edits disappear on a refresh. The personal workspace uses storage in the current browser profile.
+No setup is needed to replay an example. Start with the [clothing demo](https://negade-ai.vercel.app/workspace?demo=0). Select **Analyse** to view the order immediately. Then open the [electronics shop](https://negade-ai.vercel.app/workspace?demo=2) and decide which item the customer wants four of. Use **Next chat** on the homepage to switch examples or choose **Samples** in the workspace. The empty paste screen also offers an English bookshop chat, an Amharic flower order and a mixed-language shoe exchange. Demo edits disappear on a refresh. The personal workspace uses storage in the current browser profile.
 
 ## Windows Command Prompt
 

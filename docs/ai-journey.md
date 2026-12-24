@@ -37,3 +37,9 @@ The client now accepts shared language and theme parameters. The hero's woven pa
 The owner then authorized a Vercel deployment and requested a fuller repository explanation. The connected GitHub account could read the public repository but lacked write permission. Codex deployed the runtime files to Vercel directly, excluding local configuration, screenshots and test artifacts. Vercel assigned the production alias to the first build. The hosted status endpoint reported no configured key. No live evaluation or credit purchase was performed.
 
 The browser's deletion test caught a state update that wrote a blank store after deleting local data. Codex removed that state update and extended the test to cover the language, theme and lab data as well. The second production deployment includes the fix. Added the live links, a walkthrough in the README, Windows CMD commands, a mode comparison, release instructions and screenshots from the browser runs.
+
+## More examples for a first visit
+
+The owner asked to “add more example chats” so judges could understand the product quickly. Codex wrote four more prepared conversations, taking the total to eight. The new stories show an Amharic quantity change, an order-level discount, a mixed-language size exchange and a full cancellation. The sample selector presents the business and the change side by side. The homepage shows an explanation for each replay step and calculates before-and-after amounts from actual order snapshots.
+
+The first mobile pass showed how little space was left for the replay header at 360 pixels. The small layout now groups the sample number with the Next chat button. The empty paste screen offers sample shortcuts in three language styles. A browser test checks the eight end states, quotation links, four new workspace URLs, the paste shortcut, switching, and phone overflow with no analysis POSTs. These scripts remain separate from the 30 evaluation cases.

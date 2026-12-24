@@ -27,6 +27,8 @@ NEGADÉ reconstructs an editable order from those messages, keeping the source b
 
 ## Try it in 30 seconds
 
+Use **Next chat** beside the replay to cycle through eight examples. A short caption explains each change. When a priced order changes value, the replay shows both totals. [Browse the example gallery](https://negade-ai.vercel.app/#product) to compare the original message with the resulting order.
+
 1. Open the [clothing example](https://negade-ai.vercel.app/workspace?demo=0). Move the **Conversation Time Machine** to message 2, then message 3. A hoodie changes colour. The total stays at 3,600 ETB.
 2. Select the 1,200 ETB unit price to highlight the seller’s exact message. Jump to the last step and select **Analyse**. The customer reports 1,000 ETB. The full amount stays due until the merchant verifies receipt.
 3. Open the [electronics example](https://negade-ai.vercel.app/workspace?demo=2) and answer “Make it four.” Choose **USB-C cable**. The revised order adds a manual decision to the timeline and the total becomes 2,900 ETB.
@@ -38,6 +40,12 @@ NEGADÉ reconstructs an editable order from those messages, keeping the source b
 | [Bakery](https://negade-ai.vercel.app/workspace?demo=1) | Cake cancelled, pickup replaces delivery, cupcakes increase to a dozen | 12 × 85 ETB = 1,020 ETB |
 | [Electronics](https://negade-ai.vercel.app/workspace?demo=2) | A quantity correction could apply to two different products | 2,200 ETB until the merchant resolves it |
 | [Coffee](https://negade-ai.vercel.app/workspace?demo=3&lang=am) | Revised price and delivery, followed by a transliterated payment claim | 4,050 ETB total with 2,000 ETB awaiting verification |
+| [Flower shop](https://negade-ai.vercel.app/workspace?demo=4&lang=am) | The customer doubles the bouquets in Amharic, then switches to pickup | 1,100 → 2,100 → 2,000 ETB |
+| [Bookshop](https://negade-ai.vercel.app/workspace?demo=5) | A 100 ETB discount across five notebooks and five pens | 700 → 600 ETB |
+| [Shoe shop](https://negade-ai.vercel.app/workspace?demo=6) | A mixed-language request replaces size 38 with size 39 before a new quote | One pair, 1,700 ETB plus 150 ETB delivery |
+| [Lunch orders](https://negade-ai.vercel.app/workspace?demo=7) | The customer reduces the quantity, then cancels everything | 600 → 420 → 0 ETB. The original messages stay available |
+
+![Comparing a mixed-language size change with the order](docs/screens/demo-gallery.png)
 
 ![Source evidence in the workspace](docs/screens/evidence.png)
 
@@ -45,7 +53,7 @@ NEGADÉ reconstructs an editable order from those messages, keeping the source b
 
 ## What works
 
-- Four in-memory sample businesses with prepared, replayable steps, catalogue data and interactive order editing.
+- Eight in-memory sample businesses with prepared, replayable steps, catalogue data and interactive order editing.
 - Personal workspace with browser storage, undo and redo, order search, invoice preview, export and keyboard commands. Use Ctrl or Cmd + K.
 - Time Machine with replay, speed, comparison and per-message changes. Hover or focus a timeline step to preview its value. Click or press Enter to move to it.
 - A small, explicit [local grammar](lib/rules.ts) can analyse a new chat without a key. Try the five-line example below, then choose Analyse → Analyse locally.
