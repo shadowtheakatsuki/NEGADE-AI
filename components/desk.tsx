@@ -79,7 +79,7 @@ export default function Desk({
   sample?: number;
   page: string;
 }) {
-  const { go, t, language, toggle, available, toast } = useApp();
+  const { go, t, language, toggle, available, toast, label } = useApp();
   const [mine, store] = useState<Store>(() =>
       page === "paste" && location.search.includes("new=1")
         ? { ...load(), selected: "" }
@@ -367,9 +367,6 @@ export default function Desk({
                 localStorage.removeItem(key);
                 for (const k of ["light", "am", "negade.results"])
                   localStorage.removeItem(k);
-                store(initial());
-                save(initial(sample));
-                newDraft(blank());
                 location.replace("/");
               }}
             />
@@ -410,7 +407,8 @@ export default function Desk({
           ) : popup === "sample" ? (
             samples.map((s, i) => (
               <button key={i} className="chip" onClick={() => pick(i)}>
-                {t(s.name, s.am)} · {s.store} · {current(demo(i).steps).status}
+                {t(s.name, s.am)} · {s.store} ·{" "}
+                {label(current(demo(i).steps).status)}
               </button>
             ))
           ) : (

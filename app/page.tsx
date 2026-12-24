@@ -34,8 +34,8 @@ export default function Home() {
     lang(a);
     mode(b);
     try {
-      localStorage.am = String(a);
-      localStorage.light = String(b);
+      if (locale === "en" || locale === "am") localStorage.am = String(a);
+      if (theme === "light" || theme === "dark") localStorage.light = String(b);
     } catch {}
   }
   function prefer(a: boolean, b: boolean) {
@@ -56,7 +56,7 @@ export default function Home() {
       connect(false);
       toast(
         document.documentElement.lang === "am"
-          ? "ከመስመር ውጭ · የመሣሪያዎን መሣሪያዎች መጠቀም ይችላሉ"
+          ? "ከመስመር ውጭ · በመሣሪያዎ ላይ መስራት ይችላሉ"
           : "Offline · Local tools remain available",
       );
     };

@@ -84,6 +84,8 @@ export async function interactions(p, url) {
   await click("Delete all local data");
   await p.locator(".pitch").waitFor();
   assert.equal(await p.evaluate(() => localStorage.getItem("negade.v1")), null);
+  for (const k of ["am", "light", "negade.results"])
+    assert.equal(await p.evaluate((key) => localStorage.getItem(key), k), null);
   assert.deepEqual(errors, []);
   console.log("Interactions passed");
 }
