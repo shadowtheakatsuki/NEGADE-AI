@@ -20,7 +20,7 @@ export async function workflow(p, url, store = "test-results") {
   await p.locator('.demo [aria-label="Previous"]').click();
   for (const i of [1, 2, 3, 0])
     await p.getByLabel("Switch example").selectOption(String(i));
-  await click("Try Live Demo");
+  await click("Try an example");
   await heading("Conversation Time Machine");
   await p.getByLabel("Price Black hoodie").click();
   assert.match(await p.locator(".evidence").innerText(), /1,200 birr each/);
@@ -70,9 +70,10 @@ export async function workflow(p, url, store = "test-results") {
     .fill(
       "Customer: I need 3 black hoodies.\nSeller: 1,200 birr each.\nCustomer: Actually make one of them white.\nCustomer: I’ll pick them up myself.\nCustomer: 1000 ብር ልኬያለሁ",
     );
-  await click("Add to conversation");
-  await click("Analyse");
-  await click("Analyse locally");
+  await click("Create order");
+  await click("View invoice");
+  await p.locator(".invoice").waitFor();
+  await click("Back to order");
   await p.locator(".record .notice").waitFor();
   assert.match(await p.locator(".record .notice").innerText(), /2,600/);
   await p.getByLabel("Customer name").fill("Demo QA");
@@ -81,7 +82,7 @@ export async function workflow(p, url, store = "test-results") {
   await p.reload();
   await p.locator(".record").waitFor();
   assert.equal(await p.getByLabel("Customer name").inputValue(), "Demo QA");
-  await click("Analyse");
+  await click("Summary");
   await p.locator(".analysisSummary").waitFor();
   assert.equal(await p.locator("dialog .danger").count(), 0);
   await click("View order");

@@ -1,3 +1,60 @@
+.orderGuide {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  background: var(--tint);
+  border: 1px solid color-mix(in srgb, var(--lime) 22%, var(--line));
+  border-radius: 12px;
+  padding: 10px 16px;
+  margin: 0 0 12px;
+}
+.orderGuide b,
+.orderGuide span {
+  display: block;
+}
+.orderGuide b {
+  font-size: 15px;
+  font-weight: 600;
+}
+.orderGuide span {
+  font-size: 13px;
+  color: var(--sub);
+  line-height: 1.45;
+  margin-top: 2px;
+}
+.orderGuide button {
+  font-size: 14px;
+  min-height: 42px;
+}
+.orderGuide .phoneReview {
+  display: none;
+}
+@media (max-width: 960px) {
+  .orderGuide {
+    padding: 10px;
+    gap: 8px;
+  }
+  .orderGuide span {
+    font-size: 12px;
+  }
+  .orderGuide b {
+    font-size: 13px;
+  }
+  .orderGuide button {
+    font-size: 12px;
+    padding-inline: 10px;
+  }
+  .orderGuide .phoneReview {
+    display: inline-flex;
+  }
+  .orderGuide .phoneReview + button {
+    display: none;
+  }
+  .orderGuide:has(.phoneReview) span {
+    display: none;
+  }
+}
 .starterChoices {
   padding-top: 2px;
 }

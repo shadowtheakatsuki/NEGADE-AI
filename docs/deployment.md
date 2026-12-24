@@ -4,7 +4,7 @@
 
 ## First visit
 
-No setup is needed to replay an example. Start with the [clothing demo](https://negade-ai.vercel.app/workspace?demo=0). Select **Analyse** to view the order immediately. Then open the [electronics shop](https://negade-ai.vercel.app/workspace?demo=2) and decide which item the customer wants four of. Use **Next chat** on the homepage to switch examples or choose **Samples** in the workspace. The empty paste screen also offers an English bookshop chat, an Amharic flower order and a mixed-language shoe exchange. Demo edits disappear on a refresh. The personal workspace uses storage in the current browser profile.
+No setup is needed to replay an example. Start with the [clothing demo](https://negade-ai.vercel.app/workspace?demo=0). Select **Summary** to see the totals. Then open the [electronics shop](https://negade-ai.vercel.app/workspace?demo=2) and decide which item the customer wants four of. Use **Next chat** on the homepage to switch examples or choose **Samples** in the workspace. The empty paste screen also offers an English bookshop chat, an Amharic flower order and a mixed-language shoe exchange. Demo edits disappear on a refresh. The personal workspace uses storage in the current browser profile.
 
 ## Windows Command Prompt
 
@@ -58,7 +58,7 @@ To enable Git-based deployments later, connect the intended GitHub repository to
 
 | Symptom | How to proceed |
 | --- | --- |
-| The workspace shows **Local mode** | Paste one message per line. Use `Customer:` and `Seller:`, or `ገዢ:` and `ሻጭ:`. Select **Analyse locally** and review flagged instructions. |
+| The workspace shows **Local mode** | Paste one message per line. Use `Customer:` and `Seller:`, or `ገዢ:` and `ሻጭ:`. Select **Create order** and review flagged instructions. |
 | The upload dialog offers **Paste text instead** | The server lacks Gemini access. Paste the text manually or configure the deployment. |
 | Live analysis failed | Keep the chat open. Check the configured model, key, quota and network. Retry after a rate limit or continue in the manual editor. |
 | A payment is still outstanding | Check the transfer independently and use the merchant verification action. A customer claim alone never reduces the balance. |

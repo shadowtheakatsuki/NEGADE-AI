@@ -79,7 +79,7 @@ export async function examples(p, url, snap = async () => {}) {
   for (const i of [4, 5, 6, 7]) {
     await p.goto(url + "/workspace?demo=" + i + "&lang=en&theme=dark");
     await p.locator("#msg3").waitFor();
-    await p.getByRole("button", { name: "Analyse", exact: true }).click();
+    await p.getByRole("button", { name: "Summary", exact: true }).click();
     await p.locator(".analysisSummary").waitFor();
     assert.equal(
       await p.locator(".analysisSummary strong .mono").innerText(),

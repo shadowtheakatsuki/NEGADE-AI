@@ -298,7 +298,7 @@ export default function Editor({
       wait(false);
     }
   }
-  function add(rows: Step[]) {
+  function add(rows: Step[], build = false) {
     if (o.deducted) return;
     if (
       !rows.length ||
@@ -306,11 +306,17 @@ export default function Editor({
       rows.length + masked.length > 60
     )
       return fail("Use up to 60 non-empty lines, 1,500 characters per line.");
-    apply({ ...o, steps: [...o.steps, ...rows] });
+    const combined = [...o.steps, ...rows];
+    apply({ ...o, steps: build ? rules(combined) : combined });
     paste("");
     type("");
     open("");
-    switchSide(0);
+    switchSide(build ? 1 : 0);
+    if (build) {
+      view(0);
+      toast(t("Draft ready · Check the order", "ረቂቁ ዝግጁ ነው · ትዕዛዙን ይከልሱ"));
+    }
+    return true;
   }
   function modify(at: number, replacement?: Step) {
     if (o.deducted) return;
@@ -340,7 +346,7 @@ export default function Editor({
   return (
     <div className="editor screen">
       <div className="between editorHead">
-        <h3>{o.customer || t("New analysis", "አዲስ ትንተና")}</h3>
+        <h3>{o.customer || t("New order", "አዲስ ትዕዛዝ")}</h3>
         <div className="row">
           {n > 0 && (
             <a
@@ -362,6 +368,108 @@ export default function Editor({
           )}
         </div>
       </div>
+      {tour < 0 && n > 0 && (
+        <div className="orderGuide">
+          <div>
+            <b>
+              {i !== last
+                ? t("Viewing an earlier message", "የቀድሞ መልዕክት")
+                : r.state === "Cancelled"
+                  ? t("Order cancelled", "ትዕዛዙ ተሰርዟል")
+                  : pending
+                    ? t("1 · Read the chat", "1 · ውይይቱን ያንብቡ")
+                    : tab === 1 && side
+                      ? t("3 · Download your invoice", "3 · ደረሰኙን ያውርዱ")
+                      : t("2 · Check the order", "2 · ትዕዛዙን ይከልሱ")}
+            </b>
+            <span>
+              {i !== last
+                ? t(
+                    "Return to the latest order to edit it.",
+                    "ለማርትዕ ወደ መጨረሻው መልዕክት ይመለሱ።",
+                  )
+                : r.state === "Cancelled"
+                  ? t(
+                      "Nothing is due. You can still replay the chat.",
+                      "ቀሪ ክፍያ የለም። ውይይቱን እንደገና ማየት ይችላሉ።",
+                    )
+                  : pending
+                    ? t(
+                        "Use the new messages to update your draft.",
+                        "በአዲሶቹ መልዕክቶች ረቂቁን ያዘምኑ።",
+                      )
+                    : tab === 1 && side
+                      ? t("Select PDF to save a copy.", "ቅጂ ለማስቀመጥ PDF ይጫኑ።")
+                      : r.issues.length
+                        ? t(
+                            "Answer the questions under Needs review.",
+                            "በግምገማ ክፍሉ ያሉትን ጥያቄዎች ይመልሱ።",
+                          )
+                        : t(
+                            "Check quantities and prices. Tap a price to see its message.",
+                            "ብዛቱንና ዋጋውን ያረጋግጡ። ምንጩን ለማየት ዋጋውን ይጫኑ።",
+                          )}
+            </span>
+          </div>
+          {i !== last ? (
+            <button className="btn" onClick={showOrder}>
+              {t("See latest", "የመጨረሻውን አሳይ")}
+            </button>
+          ) : r.state === "Cancelled" ? (
+            <button className="chip" onClick={sample}>
+              {t("Try another chat", "ሌላ ውይይት")}
+            </button>
+          ) : pending ? (
+            <button
+              className="btn"
+              onClick={() => {
+                apply({ ...o, steps: rules(o.steps) });
+                showOrder();
+              }}
+            >
+              {t("Update order", "ትዕዛዝ አዘምን")}
+            </button>
+          ) : tab === 1 && side ? (
+            <button className="chip" onClick={showOrder}>
+              {t("Back to order", "ወደ ትዕዛዝ")}
+            </button>
+          ) : r.issues.length ? (
+            <button
+              className="btn"
+              onClick={() => {
+                showOrder();
+                requestAnimationFrame(() =>
+                  root.current
+                    ?.querySelector(".review")
+                    ?.scrollIntoView({ block: "nearest" }),
+                );
+              }}
+            >
+              {t("Review now", "አሁን ይከልሱ")}
+            </button>
+          ) : (
+            <>
+              {!side && (
+                <button className="btn phoneReview" onClick={showOrder}>
+                  {t("Show order", "ትዕዛዝ አሳይ")}
+                  <ArrowRight size={16} />
+                </button>
+              )}
+              <button
+                className="btn"
+                onClick={() => {
+                  view(1);
+                  switchSide(1);
+                  mark(undefined);
+                }}
+              >
+                {t("View invoice", "ደረሰኝ ይመልከቱ")}
+                <ArrowRight size={16} />
+              </button>
+            </>
+          )}
+        </div>
+      )}
       {tour >= 0 && (
         <div className="between tour">
           <span>
@@ -380,13 +488,19 @@ export default function Editor({
       <div className="seg mobileTabs">
         <button
           className={!side ? "selected" : ""}
-          onClick={() => switchSide(0)}
+          onClick={() => {
+            switchSide(0);
+            view(0);
+          }}
         >
           {t("Conversation", "ውይይት")}
         </button>
         <button
           className={side ? "selected" : ""}
-          onClick={() => switchSide(1)}
+          onClick={() => {
+            switchSide(1);
+            view(0);
+          }}
         >
           {t("Order", "ትዕዛዝ")} · {money(r.total)} ETB
         </button>
@@ -586,13 +700,13 @@ export default function Editor({
                   {t("Upload", "ስቀል")}
                 </button>
                 <button
-                  className="btn"
+                  className="chip"
                   title="Ctrl+Enter"
                   disabled={!masked.length}
                   onClick={() => launch("analyse")}
                 >
                   <ScanText />
-                  {t("Analyse", "ተንትን")}
+                  {pending ? t("Analyse", "ተንትን") : t("Summary", "ማጠቃለያ")}
                 </button>
               </div>
             </div>
@@ -875,7 +989,9 @@ export default function Editor({
             dialog === "upload"
               ? t("Screenshot", "የስክሪን ምስል")
               : dialog === "paste"
-                ? t("Review conversation", "ውይይት ይከልሱ")
+                ? edit >= 0
+                  ? t("Edit message", "መልዕክት አርም")
+                  : t("1 · Paste your chat", "1 · ውይይቱን ይለጥፉ")
                 : pending
                   ? t("Analyse conversation", "ውይይቱን ተንትን")
                   : t("Review your order", "ትዕዛዝዎን ይከልሱ")
@@ -896,7 +1012,7 @@ export default function Editor({
             <>
               <p>
                 {t(
-                  "One message per line. Use Seller: or Customer: prefixes. Unlabelled lines default to customer.",
+                  "Put each message on a new line. Start your replies with “Seller:”. Other lines are treated as customer messages.",
                   "በየመስመሩ አንድ መልእክት ይጻፉ። ሻጭ: ወይም ገዢ: ብለው ይጀምሩ።",
                 )}
               </p>
@@ -930,23 +1046,24 @@ export default function Editor({
               <textarea
                 aria-label="Conversation"
                 autoFocus
-                rows={7}
+                rows={5}
                 value={bulk}
                 onChange={(e) => paste(e.target.value)}
-                placeholder={
-                  "Customer: I need 2 shirts.\nSeller: 700 birr each."
-                }
+                placeholder={t(
+                  "Customer: I need 2 shirts.\nSeller: 700 birr each.\nCustomer: Make it 3 instead.",
+                  "ገዢ: 2 ሸሚዝ እፈልጋለሁ\nሻጭ: 700 ብር\nገዢ: 3 አድርገው",
+                )}
               />
               {bulk.includes("[?]") && (
                 <b className="warn">
                   Check uncertain lines marked [?] and label the sender.
                 </b>
               )}
-              {!available && (
-                <small className="warn">
+              {edit < 0 && (
+                <small>
                   {t(
-                    "Add your chat, then choose Analyse to process it on this device.",
-                    "ውይይቱን ከጨመሩ በኋላ በመሣሪያዎ ለመተንተን «ተንትን» ይምረጡ።",
+                    "Creates a draft on this device. You can edit it before downloading.",
+                    "ረቂቁ በመሣሪያዎ ላይ ይዘጋጃል። ከማውረድዎ በፊት ማርትዕ ይችላሉ።",
                   )}
                 </small>
               )}
@@ -956,16 +1073,28 @@ export default function Editor({
                   disabled={!bulk.trim() || o.deducted}
                   onClick={() => {
                     const rows = parse(bulk);
-                    if (edit < 0) add(rows);
+                    if (edit < 0) add(rows, true);
                     else if (rows.length === 1 && rows[0].text)
                       modify(edit, rows[0]);
                     else fail("Edit a single message.");
                   }}
                 >
                   {edit < 0
-                    ? t("Add to conversation", "ወደ ውይይት ጨምር")
+                    ? n
+                      ? t("Update order", "ትዕዛዝ አዘምን")
+                      : t("Create order", "ትዕዛዝ ፍጠር")
                     : t("Save changes", "ለውጥ አስቀምጥ")}
                 </button>
+                {available && edit < 0 && bulk.trim() && (
+                  <button
+                    className="chip"
+                    onClick={() => {
+                      if (add(parse(bulk))) launch("analyse");
+                    }}
+                  >
+                    {t("Review for Gemini", "ለGemini ይከልሱ")}
+                  </button>
+                )}
                 <button
                   className="link"
                   onClick={() => {

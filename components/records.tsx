@@ -492,8 +492,8 @@ export function Help() {
         <h3>01 · {t("Import & review", "ያስገቡ እና ይከልሱ")}</h3>
         <p>
           {t(
-            "Paste one message per line. Label the sender Customer: or Seller: (ገዢ: / ሻጭ:). Choose Analyse, then Analyse locally for basic orders. Select a quantity or price to see its source.",
-            "እያንዳንዱን መልዕክት በተለየ መስመር ይለጥፉ። በገዢ: ወይም ሻጭ: ይጀምሩ። ለቀላል ትዕዛዞች «ተንትን» ከዚያ «በመሣሪያዎ ተንትን» ይምረጡ። ምንጩን ለማየት ብዛቱን ወይም ዋጋውን ይጫኑ።",
+            "Paste one message per line. Label the sender Customer: or Seller: (ገዢ: / ሻጭ:). Choose Create order. Review the draft and use View invoice to get the PDF. Select a quantity or price to see its source.",
+            "እያንዳንዱን መልዕክት በተለየ መስመር ይለጥፉ። በገዢ: ወይም ሻጭ: ይጀምሩ። «ትዕዛዝ ፍጠር» ይምረጡ። ትዕዛዙን ይከልሱና «ደረሰኝ ይመልከቱ» ይጫኑ። ምንጩን ለማየት ብዛቱን ወይም ዋጋውን ይጫኑ።",
           )}
         </p>
         <h3>02 · {t("AI & privacy", "AI እና ግላዊነት")}</h3>

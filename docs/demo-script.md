@@ -11,7 +11,7 @@ Choose **Next chat** on the homepage. In the bakery chat the customer removes th
 | Time | Action and narration |
 | --- | --- |
 | 0–10 s | Open the homepage. “Three black hoodies. Actually, make one white. A sale changes while the customer is still typing.” |
-| 10–21 s | Choose Try Live Demo. Scrub back to the price quote, then forward. “NEGADÉ rebuilds the order at every message. The subtotal stays at 3,600 birr.” |
+| 10–21 s | Choose Try an example. Scrub back to the price quote, then forward. “NEGADÉ rebuilds the order at every message. The subtotal stays at 3,600 birr.” |
 | 21–31 s | Select a unit price. “Here is the seller's actual message. I can check the source or correct it.” |
 | 31–41 s | Scroll to the reported payment. “The customer says they sent 1,000. The balance only drops to 2,600 after I verify receipt.” |
 | 41–50 s | Open Samples → Electronics. Select USB-C cable under Needs review. “Make it four could mean either item. I decide.” |

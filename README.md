@@ -25,12 +25,18 @@ An order in a Telegram or WhatsApp thread can change several times. A buyer swap
 
 NEGADÉ reconstructs an editable order from those messages, keeping the source beside the amount. English, Amharic and mixed chat are supported. Import is manual, with no linked messaging accounts.
 
+## Turn a chat into an invoice
+
+1. Select [Paste my chat](https://negade-ai.vercel.app/paste?new=1) or **Try an example**.
+2. For pasted messages, select **Create order**. Check the quantities and prices. Answer any questions marked **Needs review**.
+3. Select **View invoice → PDF** to save the invoice.
+
 ## Try it in 30 seconds
 
 Use **Next chat** beside the replay to cycle through eight examples. A short caption explains each change. When a priced order changes value, the replay shows both totals. [Browse the example gallery](https://negade-ai.vercel.app/#product) to compare the original message with the resulting order.
 
 1. Open the [clothing example](https://negade-ai.vercel.app/workspace?demo=0). Move the **Conversation Time Machine** to message 2, then message 3. A hoodie changes colour. The total stays at 3,600 ETB.
-2. Select the 1,200 ETB unit price to highlight the seller’s exact message. Jump to the last step and select **Analyse**. The customer reports 1,000 ETB. The full amount stays due until the merchant verifies receipt.
+2. Select the 1,200 ETB unit price to highlight the seller’s exact message. Jump to the last step and select **Summary**. The customer reports 1,000 ETB. The full amount stays due until the merchant verifies receipt.
 3. Open the [electronics example](https://negade-ai.vercel.app/workspace?demo=2) and answer “Make it four.” Choose **USB-C cable**. The revised order adds a manual decision to the timeline and the total becomes 2,900 ETB.
 4. Open **Invoice**, switch languages and download a PDF. Demo orders are temporary. No account or key is required.
 
@@ -56,7 +62,7 @@ Use **Next chat** beside the replay to cycle through eight examples. A short cap
 - Eight in-memory sample businesses with prepared, replayable steps, catalogue data and interactive order editing.
 - Personal workspace with browser storage, undo and redo, order search, invoice preview, export and keyboard commands. Use Ctrl or Cmd + K.
 - Time Machine with replay, speed, comparison and per-message changes. Hover or focus a timeline step to preview its value. Click or press Enter to move to it.
-- A small, explicit [local grammar](lib/rules.ts) can analyse a new chat without a key. Try the five-line example below, then choose Analyse → Analyse locally.
+- A small, explicit [local grammar](lib/rules.ts) can analyse a new chat without a key. Try the five-line example below, then choose **Create order**.
 - Optional server-side Gemini extraction and screenshot transcription with crop, rotate and transcript review.
 - Sales analytics, inventory suggestions and separate confirmation of payments and stock deductions.
 
@@ -72,8 +78,8 @@ Customer: 1000 ብር ልኬያለሁ
 
 | Mode | What happens | Requires |
 | --- | --- | --- |
-| Prepared sample | The browser replays authored events. **Analyse** opens the saved order, with totals and review items. | No key |
-| Local analysis | Paste the text above into a new analysis, select **Add to conversation → Analyse → Analyse locally**. The parser recognizes specific phrases and flags unsupported instructions. | No key |
+| Prepared sample | The browser replays authored events. **Summary** opens the saved order, with totals and review items. | No key |
+| Local analysis | Paste the text above into a new analysis, select **Create order**. The parser recognizes specific phrases and flags unsupported instructions. | No key |
 | Live Gemini | Review the masked transcript and choose **Send to Gemini**. Image import sends a crop for transcription first, with a separate review before extraction. | A server credential and provider quota |
 
 The hosted build was verified in local mode. [Check its current configuration](https://negade-ai.vercel.app/api/analyse) for availability, configured model and prompt version. A configured key still needs a successful live request to establish provider access.

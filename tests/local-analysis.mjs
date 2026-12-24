@@ -29,7 +29,7 @@ export async function localAnalysis(p, url, snap = async () => {}) {
       await p.locator(".actions .btn").first().click();
       await p.locator(".record").first().waitFor();
       assert.match(p.url(), /demo=0/);
-      await btn(am ? "ተንትን" : "Analyse").click();
+      await btn(am ? "ማጠቃለያ" : "Summary").click();
       const box = p.locator("dialog .analysisSummary");
       await box.waitFor();
       for (const value of [/3,600/, /1,000/, /2,600/])
@@ -63,7 +63,7 @@ export async function localAnalysis(p, url, snap = async () => {}) {
   );
   await p.goto(url + "/workspace?demo=0&lang=en&theme=dark");
   await p.getByText("Gemini configured").first().waitFor();
-  await btn("Analyse").click();
+  await btn("Summary").click();
   await p.locator(".geminiDetails summary").click();
   assert.equal(posts.length, 0);
   await btn("Send to Gemini").click();

@@ -917,25 +917,25 @@ export default function Landing() {
             </h1>
             <p>
               {t(
-                "NEGADÉ reads customer conversations in English and Amharic, understands changes and cancellations, and turns them into accurate orders, invoices and actionable business records.",
-                "ነጋዴ የደንበኞችን ውይይት በአማርኛና በእንግሊዝኛ ያነባል። ለውጦችንና ስረዛዎችን ተረድቶ ወደ ትክክለኛ ትዕዛዝ፣ ደረሰኝና የንግድ መዝገብ ይቀይራል።",
+                "Paste a customer chat in English or Amharic. NEGADÉ finds the items, quantities and prices. Check the order, then download the invoice.",
+                "የደንበኛዎን ውይይት በአማርኛ ወይም በእንግሊዝኛ ይለጥፉ። ነጋዴ ምርቶቹን፣ ብዛቱንና ዋጋውን ይለያል። ትዕዛዙን ይከልሱ፣ ደረሰኙን ያውርዱ።",
               )}
             </p>
             <div className="actions">
               <button className="btn" onClick={() => go("workspace", idx)}>
                 <Play fill="currentColor" />
-                {t("Try Live Demo", "ምሳሌ ይሞክሩ")}
+                {t("Try an example", "ምሳሌ ይሞክሩ")}
               </button>
               <button className="btn secondary" onClick={() => go("paste")}>
                 <ScanText />
-                {t("Analyse My Conversation", "ውይይቴን ተንትን")}
+                {t("Paste my chat", "ውይይቴን ለጥፍ")}
               </button>
             </div>
             <small className="row">
               <Check size={15} />
               {t(
-                "No account required. Start in seconds.",
-                "መለያ ሳይከፍቱ ወዲያውኑ ይጀምሩ።",
+                "No account needed. Try an example first.",
+                "መለያ አያስፈልግም። በምሳሌ ይጀምሩ።",
               )}
             </small>
           </div>
