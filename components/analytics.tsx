@@ -12,7 +12,7 @@ import {
 import { current, money, Order } from "@/lib/engine";
 import { useApp } from "./ui";
 export default function Analytics({ orders }: { orders: Order[] }) {
-  const { t } = useApp(),
+  const { t, label } = useApp(),
     [days, set] = useState(30);
   const all = orders
       .filter((o) => !days || Date.now() - Date.parse(o.date) < days * 86400000)
@@ -61,9 +61,9 @@ export default function Analytics({ orders }: { orders: Order[] }) {
           value={days}
           onChange={(e) => set(+e.target.value)}
         >
-          <option value="7">7 days</option>
-          <option value="30">30 days</option>
-          <option value="0">All dates</option>
+          <option value="7">{t("7 days", "7 ቀናት")}</option>
+          <option value="30">{t("30 days", "30 ቀናት")}</option>
+          <option value="0">{t("All dates", "ሁሉም ጊዜ")}</option>
         </select>
       </div>
       <p>
@@ -126,24 +126,26 @@ export default function Analytics({ orders }: { orders: Order[] }) {
       </div>
       <div className="groups">
         {group(
-          "Popular products · orders",
+          t("Popular products · orders", "ተወዳጅ ምርቶች · ትዕዛዞች"),
           valid.flatMap((v) => v.r.lines.map((l) => l.name)),
         )}
         {group(
-          "All statuses",
-          all.map((v) => v.r.status),
+          t("All statuses", "ሁሉም ሁኔታዎች"),
+          all.map((v) => label(v.r.status)),
         )}
         {group(
           t("Common events", "የተለመዱ ለውጦች"),
           all.flatMap((v) =>
             v.o.steps.flatMap((s) =>
-              s.actions.map((a) => a.type.toLowerCase().replaceAll("_", " ")),
+              s.actions.map((a) =>
+                label(a.type.toLowerCase().replaceAll("_", " ")),
+              ),
             ),
           ),
         )}
         {group(
-          "Unresolved issues",
-          all.flatMap((v) => v.r.issues.map((a) => a.note)),
+          t("Unresolved issues", "ያልተፈቱ ጥያቄዎች"),
+          all.flatMap((v) => v.r.issues.map((a) => label(a.note))),
         )}
       </div>
     </div>

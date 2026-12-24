@@ -11,7 +11,14 @@ export const metadata = {
 };
 export default function Layout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en">
+    <html lang="en" suppressHydrationWarning>
+      <head>
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `try{var q=new URLSearchParams(location.search),t=q.get("theme");document.documentElement.dataset.theme=t==="light"||t!=="dark"&&localStorage.light==="true"?"light":"dark"}catch{}`,
+          }}
+        />
+      </head>
       <body>{children}</body>
     </html>
   );

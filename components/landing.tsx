@@ -38,7 +38,9 @@ import { Brand, Picker, Switches, useApp, usePlayer, Count, Modal } from "./ui";
 import { current, replay, money, Step, RecordState } from "@/lib/engine";
 import { demo, samples, local } from "@/lib/samples";
 import { pdf, defaults } from "./invoice";
-const git = process.env.NEXT_PUBLIC_GITHUB_URL;
+const git =
+  process.env.NEXT_PUBLIC_GITHUB_URL ||
+  "https://github.com/shadowtheakatsuki/NEGADE-AI";
 function Weave() {
   return (
     <svg
@@ -50,33 +52,6 @@ function Weave() {
       strokeWidth="1.6"
     >
       <path d="M12 1 23 12 12 23 1 12Z M12 6 18 12 12 18 6 12ZM12 0v24M0 12h24M4 4l16 16M4 20 20 4" />
-    </svg>
-  );
-}
-function Landscape() {
-  return (
-    <svg
-      className="landscape"
-      viewBox="0 0 1440 360"
-      preserveAspectRatio="none"
-      aria-hidden
-    >
-      <defs>
-        <linearGradient id="thread">
-          <stop stopColor="currentColor" />
-          <stop offset=".45" stopColor="currentColor" stopOpacity=".16" />
-          <stop offset="1" stopColor="currentColor" />
-        </linearGradient>
-      </defs>
-      {Array.from({ length: 36 }, (_, n) => (
-        <path
-          key={n}
-          stroke="url(#thread)"
-          strokeWidth=".75"
-          fill="none"
-          d={`M-30 ${80 + n * 5} C220 ${40 + n * 9} 275 ${410 - n * 5} 568 ${275 + n * 2} S 940 ${70 + n * 6} 1150 ${200 + n * 4} Q1310 ${258 + n * 4} 1470 ${12 + n * 4}`}
-        />
-      ))}
     </svg>
   );
 }
@@ -237,7 +212,7 @@ function Demo({ index, pick }: { index: number; pick: (n: number) => void }) {
           {t("Sample replay", "የምሳሌ ድጋሚ ማጫወቻ")}
         </span>
         <button
-          title="Open in workspace"
+          title={t("Open in workspace", "በስራ ቦታ ክፈት")}
           aria-label="Open in workspace"
           onClick={() => go("workspace", index)}
           className="icon"
@@ -302,7 +277,7 @@ function Demo({ index, pick }: { index: number; pick: (n: number) => void }) {
   );
 }
 function Showcase() {
-  const { t, go, toast } = useApp(),
+  const { t, go, toast, label } = useApp(),
     [idx, pick] = useState(0),
     [raw, flip] = useState(false),
     [stage, step] = useState(0),
@@ -377,11 +352,11 @@ function Showcase() {
                   </div>
                 ))}
                 <div className="between muted">
-                  {r.method}
+                  {label(r.method)}
                   <span>{money(r.fee)} ETB</span>
                 </div>
                 <h3 className="accent">{money(r.total)} ETB</h3>
-                <small>{r.changes.join(" · ")}</small>
+                <small>{r.changes.map(label).join(" · ")}</small>
               </>
             )}
           </motion.div>
@@ -417,7 +392,7 @@ function Showcase() {
             <History size={19} />
             {t("Conversation replay", "ውይይቱን ያጫውቱ")}
           </h3>
-          {replay(demo(0).steps)[player.i].changes.join(" · ")}
+          {replay(demo(0).steps)[player.i].changes.map(label).join(" · ")}
           {player.controls}
         </article>
         <article>
@@ -490,7 +465,8 @@ function Showcase() {
             <CircleHelp size={19} />
             {t("Ambiguity detection", "ግልጽ ያልሆነ ጥያቄ")}
           </h3>
-          “Make it four.” {q && " → 4 × " + q}
+          {t("“Make it four.”", "“አራት አድርገው።”")}{" "}
+          {q && " → 4 × " + t(q, q === "Shoes" ? "ጫማ" : "ሸሚዝ")}
           <div className="row">
             {["Shoes", "Shirts"].map((x) => (
               <button
@@ -498,7 +474,7 @@ function Showcase() {
                 onClick={() => choose(x)}
                 className={x === q ? "chip selected" : "chip"}
               >
-                {x}
+                {t(x, x === "Shoes" ? "ጫማ" : "ሸሚዝ")}
               </button>
             ))}
           </div>
@@ -598,9 +574,13 @@ const prompts = [
   "አንዱን ቀይ አድርገው",
 ];
 function Playground() {
-  const { t, go } = useApp(),
+  const { t, go, label } = useApp(),
     [input, set] = useState(""),
     [msg, send] = useState("");
+  const choices =
+    t("en", "am") === "am"
+      ? ["ቀዩን ሰርዝ።", "ሁለት አድርገው።", "ራሴ እወስዳለሁ።", "ሁሉንም ሰማያዊ አድርገው።", prompts[4]]
+      : prompts;
   const base: Step = {
     id: "base",
     time: "",
@@ -630,16 +610,16 @@ function Playground() {
   return (
     <section className="block split" id="playground">
       <div className="stack">
-        <div className="eyebrow">03 / AI Playground</div>
+        <div className="eyebrow">03 / {t("AI Playground", "AI ሙከራ")}</div>
         <h2>{t("Change your mind.", "ሀሳብዎን ይቀይሩ።")}</h2>
         <p>
           {t(
-            "Try one change at a time using local rules. For live AI, open your own chat.",
+            "Try one change at a time. This sample uses local rules on your device.",
             "የምሳሌ ትዕዛዝን ይቀይሩ። በተወሰኑ ደንቦች ይሰራል።",
           )}
         </p>
         <div className="wrap">
-          {prompts.map((p) => (
+          {choices.map((p) => (
             <button
               className="chip"
               key={p}
@@ -699,7 +679,7 @@ function Playground() {
         <h3 className="accent">
           <Count value={r.total} /> ETB
         </h3>
-        <small>{r.changes.join(" · ")}</small>
+        <small>{r.changes.map(label).join(" · ")}</small>
       </div>
     </section>
   );
@@ -742,7 +722,7 @@ export default function Landing() {
           <div className="row">
             <Switches />
             {git && (
-              <a href={git} aria-label="GitHub">
+              <a href={git} className="gitLink" aria-label="GitHub">
                 <GitBranch />
               </a>
             )}
@@ -765,7 +745,7 @@ export default function Landing() {
           </div>
         </Modal>
       )}
-      <HeroSurface art={<Landscape />}>
+      <HeroSurface>
         <section className="hero">
           <div className="pitch">
             <div className="badge">
@@ -829,7 +809,7 @@ export default function Landing() {
         <Playground />
         <section id="faq" className="block split">
           <div className="stack">
-            <div className="eyebrow">04 / FAQ</div>
+            <div className="eyebrow">04 / {t("FAQ", "ጥያቄዎች")}</div>
             <h2>{t("You stay in control.", "ውሳኔው የእርስዎ ነው።")}</h2>
             <button className="link" onClick={() => go("evaluation")}>
               <Activity />
@@ -897,9 +877,15 @@ export default function Landing() {
             {nav}
           </div>
           <div className="between wrap">
-            <small>ነጋዴ · Built by Nahom Tesfaye · AIGen Hackathon 2026</small>
+            <small>
+              ነጋዴ · {t("Built by Nahom Tesfaye", "በናሆም ተስፋዬ የተሰራ")} · AIGen
+              Hackathon 2026
+            </small>
             <button onClick={() => go("docs")}>
-              Privacy · AI methodology · Technical documentation
+              {t(
+                "Privacy · AI methodology · Technical documentation",
+                "ግላዊነት · የAI አሰራር · ሰነዶች",
+              )}
             </button>
             {git && <a href={git}>GitHub</a>}
           </div>

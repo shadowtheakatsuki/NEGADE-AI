@@ -182,11 +182,11 @@ export function manual(text: string, ...actions: Action[]): Step {
 export function local(text: string, names: string[]): Action[] {
   const t = text.trim().toLowerCase(),
     red = names.find((l) => /red/i.test(l));
-  if (/cancel the red/.test(t) && red)
+  if (/cancel the red|ቀዩን ሰርዝ/.test(t) && red)
     return [{ type: "REMOVE_ITEM", item: red }];
   if (/remove delivery|pick.?up|እወስዳለሁ/.test(t)) return [pickup];
   if (/cancel (the )?(whole )?order/.test(t)) return [{ type: "CANCEL_ORDER" }];
-  if (/everything to blue/.test(t))
+  if (/everything to blue|ሁሉንም ሰማያዊ/.test(t))
     return names.map((item) => ({
       type: "CHANGE_VARIANT",
       item,
@@ -201,7 +201,9 @@ export function local(text: string, names: string[]): Action[] {
         qty: 1,
       },
     ];
-  const q = t.match(/(?:make (?:it|that)|change to) (\d+|four|two)/);
+  const q = t
+    .replace(/^ሁለት አድርገው።?$/, "make it two")
+    .match(/(?:make (?:it|that)|change to) (\d+|four|two)/);
   if (q)
     return [
       {

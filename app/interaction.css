@@ -1,9 +1,113 @@
 /* Keep hit targets still. The motion lives in the illustration, highlights and icons. */
+.heroWrap::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  opacity: var(--field-opacity, 0);
+  background-image:
+    radial-gradient(
+      color-mix(in srgb, var(--lime) 50%, transparent) 1px,
+      transparent 1.3px
+    ),
+    radial-gradient(
+      ellipse 330px 275px at var(--field-x) var(--field-y),
+      var(--tint),
+      transparent
+    );
+  background-size:
+    20px 20px,
+    100% 100%;
+  mask-image: radial-gradient(
+    ellipse 285px 245px at var(--field-x) var(--field-y),
+    black,
+    transparent
+  );
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .messages:hover {
+    background-image:
+      radial-gradient(var(--line) 0.7px, transparent 0.8px),
+      radial-gradient(
+        circle 170px at var(--focus-x, -300px) var(--focus-y, -300px),
+        var(--tint),
+        transparent
+      );
+    background-size:
+      16px 16px,
+      100% 100%;
+  }
+  .heroWrap .landscape {
+    opacity: calc(0.24 + var(--field-opacity, 0) * 0.11);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .heroWrap::after {
+    display: none;
+  }
+  .heroWrap .wovenField {
+    transform: none !important;
+  }
+}
 .wovenField {
   position: absolute;
   inset: 0 -16px;
   z-index: -1;
   pointer-events: none;
+}
+.geminiDetails {
+  border-top: 1px solid var(--line);
+  padding-top: 12px;
+}
+.geminiDetails summary {
+  cursor: pointer;
+  font-weight: 600;
+  padding-block: 8px;
+  color: var(--sub);
+}
+.geminiDetails[open] > * + * {
+  margin-top: 12px;
+}
+.analysisSummary {
+  background: var(--bg2);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  display: grid;
+  gap: 12px;
+  padding: 16px;
+}
+.analysisSummary > .row {
+  color: var(--lime);
+  font-size: 13px;
+}
+.analysisSummary > strong {
+  border-top: 1px solid var(--line);
+  padding-top: 12px;
+  font-size: 16px;
+}
+.analysisSummary .mono {
+  white-space: nowrap;
+}
+.analysisSummary .between {
+  gap: 10px;
+  overflow-wrap: anywhere;
+  flex-wrap: wrap;
+}
+.gitLink {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 44px;
+  color: var(--sub);
+}
+.gitLink:hover {
+  color: var(--lime);
+}
+@media (max-width: 700px) {
+  .nav .gitLink {
+    display: none;
+  }
 }
 .nav nav > :is(a, button) {
   position: relative;
@@ -184,6 +288,57 @@
   }
 }
 @media (prefers-reduced-motion: reduce) {
+  .heroWrap::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    opacity: var(--field-opacity, 0);
+    background-image:
+      radial-gradient(
+        color-mix(in srgb, var(--lime) 50%, transparent) 1px,
+        transparent 1.3px
+      ),
+      radial-gradient(
+        ellipse 330px 275px at var(--field-x) var(--field-y),
+        var(--tint),
+        transparent
+      );
+    background-size:
+      20px 20px,
+      100% 100%;
+    mask-image: radial-gradient(
+      ellipse 285px 245px at var(--field-x) var(--field-y),
+      black,
+      transparent
+    );
+  }
+  @media (hover: hover) and (prefers-reduced-motion: no-preference) {
+    .messages:hover {
+      background-image:
+        radial-gradient(var(--line) 0.7px, transparent 0.8px),
+        radial-gradient(
+          circle 170px at var(--focus-x, -300px) var(--focus-y, -300px),
+          var(--tint),
+          transparent
+        );
+      background-size:
+        16px 16px,
+        100% 100%;
+    }
+    .heroWrap .landscape {
+      opacity: calc(0.24 + var(--field-opacity, 0) * 0.11);
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .heroWrap::after {
+      display: none;
+    }
+    .heroWrap .wovenField {
+      transform: none !important;
+    }
+  }
   .wovenField {
     transform: none !important;
   }

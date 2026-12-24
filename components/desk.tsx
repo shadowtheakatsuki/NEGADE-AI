@@ -99,8 +99,11 @@ export default function Desk({
   const order = db.orders.find((o) => o.id === db.selected) || draft;
   const panel = page === "paste" || page === "invoice" ? "workspace" : page;
   useEffect(() => {
-    if (location.search.includes("new=1"))
-      history.replaceState(null, "", location.pathname);
+    if (location.search.includes("new=1")) {
+      const url = new URL(location.href);
+      url.searchParams.delete("new");
+      history.replaceState(null, "", url);
+    }
     save(initial(sample));
     reset((n) => n + 1);
   }, [sample]);
@@ -242,7 +245,9 @@ export default function Desk({
           <div className="row">
             <i className={available ? "online" : "offline"} />
             <small>
-              {available ? "Gemini configured" : t("Local mode", "የአካባቢ ሁነታ")}
+              {available
+                ? t("Gemini configured", "Gemini ተዘጋጅቷል")
+                : t("Local mode", "የአካባቢ ሁነታ")}
             </small>
           </div>
           <div className="row">
@@ -365,8 +370,7 @@ export default function Desk({
                 store(initial());
                 save(initial(sample));
                 newDraft(blank());
-                go("home");
-                location.reload();
+                location.replace("/");
               }}
             />
           )}

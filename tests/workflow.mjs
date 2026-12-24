@@ -82,13 +82,9 @@ export async function workflow(p, url, store = "test-results") {
   await p.locator(".record").waitFor();
   assert.equal(await p.getByLabel("Customer name").inputValue(), "Demo QA");
   await click("Analyse");
-  if (await p.getByText("Gemini unavailable.", { exact: false }).count()) {
-    await click("Send to Gemini");
-    await heading(
-      "Gemini is not configured. Use a sample or edit the order manually.",
-    );
-  }
-  await click("Edit manually");
+  await p.locator(".analysisSummary").waitFor();
+  assert.equal(await p.locator("dialog .danger").count(), 0);
+  await click("View order");
   await p.keyboard.press("Control+k");
   await p.locator("dialog input").first().fill("search orders");
   await p.keyboard.press("Enter");

@@ -1,7 +1,25 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import sharp from "sharp";
-import { POST } from "../app/api/analyse/route";
+import { POST, GET } from "../app/api/analyse/route";
+test("configuration reports availability without disclosing either supported key", async () => {
+  const a = process.env.GEMINI_API_KEY,
+    b = process.env.GOOGLE_API_KEY;
+  try {
+    process.env.GEMINI_API_KEY = "   ";
+    delete process.env.GOOGLE_API_KEY;
+    assert.equal((await (await GET()).json()).available, false);
+    process.env.GOOGLE_API_KEY = "test-placeholder";
+    const status = await (await GET()).json();
+    assert.equal(status.available, true);
+    assert.doesNotMatch(JSON.stringify(status), /test-placeholder/);
+  } finally {
+    if (a === undefined) delete process.env.GEMINI_API_KEY;
+    else process.env.GEMINI_API_KEY = a;
+    if (b === undefined) delete process.env.GOOGLE_API_KEY;
+    else process.env.GOOGLE_API_KEY = b;
+  }
+});
 const chat = { messages: [{ role: "Customer", id: "m1", text: "2 bags" }] };
 function call(data: unknown = chat) {
   return POST(

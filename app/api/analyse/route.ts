@@ -5,7 +5,9 @@ import { messages, output } from "../../../lib/engine";
 import { instruction, ocr, version } from "../../../lib/prompt";
 export const runtime = "nodejs";
 export const maxDuration = 60;
-const model = process.env.GEMINI_MODEL || "gemini-3.5-flash";
+const serverKey = () =>
+  process.env.GEMINI_API_KEY?.trim() || process.env.GOOGLE_API_KEY?.trim();
+const model = process.env.GEMINI_MODEL?.trim() || "gemini-3.5-flash";
 const format = z.enum(["image/jpeg", "image/png", "image/webp"]);
 const body = z.union([
   z.object({ messages }).strict(),
@@ -39,7 +41,7 @@ const failure = (error: string, status: number) =>
   Response.json({ error }, { status });
 export async function GET() {
   return Response.json(
-    { available: !!process.env.GEMINI_API_KEY, model, version },
+    { available: !!serverKey(), model, version },
     { headers: { "Cache-Control": "no-store" } },
   );
 }
@@ -90,7 +92,7 @@ export async function POST(req: Request) {
       400,
     );
   const data = parsed.data,
-    key = process.env.GEMINI_API_KEY;
+    key = serverKey();
   if (!key)
     return failure(
       "Gemini is not configured. Use a sample or edit the order manually.",

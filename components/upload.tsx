@@ -164,11 +164,11 @@ export function Upload({
               }}
             >
               <RotateCw />
-              Rotate
+              {t("Rotate", "አዙር")}
             </button>
             <button className="chip" onClick={() => set("")}>
               <Trash2 />
-              Remove
+              {t("Remove", "አስወግድ")}
             </button>
           </>
         )}
@@ -177,7 +177,7 @@ export function Upload({
         <div className="crop">
           {["Top", "Right", "Bottom", "Left"].map((s, i) => (
             <label key={i}>
-              Crop {s}
+              {t("Crop " + s, ["ላይ", "ቀኝ", "ታች", "ግራ"][i] + " ቁረጥ")}
               <input
                 type="range"
                 max={44}
@@ -197,24 +197,30 @@ export function Upload({
         )}
       </p>
       {!available && (
-        <p className="warn">
-          Gemini unavailable · Paste text manually or use a sample.
-        </p>
+        <>
+          <p>
+            {t(
+              "Image reading needs a Gemini server key. You can still paste the chat as text.",
+              "የምስል ትንተና የGemini ቁልፍ ይፈልጋል። ውይይቱን በጽሑፍ ይለጥፉ።",
+            )}
+          </p>
+          <button className="btn" onClick={() => review("")}>
+            {t("Paste text instead", "ጽሑፍ ለጥፍ")}
+          </button>
+        </>
       )}
       {error && (
         <p role="alert" className="danger">
           {error}
         </p>
       )}
-      <button
-        className="btn"
-        disabled={!src || busy || !available}
-        onClick={send}
-      >
-        {busy
-          ? "Reading…"
-          : t("Send crop to Google Gemini", "ምስሉን ለ Google Gemini ላክ")}
-      </button>
+      {available && (
+        <button className="btn" disabled={!src || busy} onClick={send}>
+          {busy
+            ? t("Reading…", "በማንበብ ላይ…")
+            : t("Send crop to Google Gemini", "ምስሉን ለ Google Gemini ላክ")}
+        </button>
+      )}
     </>
   );
 }

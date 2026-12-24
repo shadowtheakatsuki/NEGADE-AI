@@ -14,7 +14,7 @@ type Result = {
   date: string;
 };
 export default function Lab() {
-  const { available, t } = useApp(),
+  const { available, t, label } = useApp(),
     [mode, set] = useState(0),
     [batch, pick] = useState<number[]>([]),
     [results, save] = useState<Result[]>([]),
@@ -25,7 +25,12 @@ export default function Lab() {
   async function run(ids: number[]) {
     if (
       mode === 1 &&
-      !confirm("Send these public test cases to Google Gemini?")
+      !confirm(
+        t(
+          "Send these public test cases to Google Gemini?",
+          "እነዚህ ምሳሌዎች ወደ Google Gemini ይላኩ?",
+        ),
+      )
     )
       return;
     const list = [...results];
@@ -80,39 +85,53 @@ export default function Lab() {
     <div className="stack screen lab">
       <div className="eyebrow">
         <FlaskConical size={16} />
-        NEGADÉ / Evaluation lab
+        NEGADÉ / {t("Evaluation lab", "የግምገማ ማዕከል")}
       </div>
       <h2>{t("How well does NEGADÉ understand?", "ነጋዴ ምን ያህል ይረዳል?")}</h2>
       <div className="wrap">
-        {["Calculation tests", "Live Gemini", "Recorded Gemini"].map(
-          (label, i) => (
-            <button
-              className={mode === i ? "chip selected" : "chip"}
-              key={label}
-              disabled={busy >= 0}
-              onClick={() => {
-                set(i);
-                pick([]);
-                save(
-                  i === 2
-                    ? JSON.parse(localStorage.getItem("negade.results") || "[]")
-                    : [],
-                );
-              }}
-            >
-              {label}
-            </button>
-          ),
-        )}
+        {[
+          t("Calculation tests", "የስሌት ፈተናዎች"),
+          t("Live Gemini", "ቀጥታ Gemini"),
+          t("Recorded Gemini", "የተቀመጠ Gemini"),
+        ].map((label, i) => (
+          <button
+            className={mode === i ? "chip selected" : "chip"}
+            key={label}
+            disabled={busy >= 0}
+            onClick={() => {
+              set(i);
+              pick([]);
+              save(
+                i === 2
+                  ? JSON.parse(localStorage.getItem("negade.results") || "[]")
+                  : [],
+              );
+            }}
+          >
+            {label}
+          </button>
+        ))}
       </div>
       <p>
         {mode === 0
-          ? "30 hand-authored scenarios · Replays expected events locally. Measures calculations, not model accuracy."
+          ? t(
+              "30 hand-authored scenarios · Replays expected events locally. Measures calculations, not model accuracy.",
+              "30 በእጅ የተዘጋጁ ምሳሌዎች · የተዘጋጁ ለውጦችን በመጠቀም የስሌቱን ትክክለኛነት ብቻ ይለካል።",
+            )
           : mode === 1
             ? available
-              ? "Live extraction · up to three cases at a time."
-              : "Gemini is not configured. Calculation tests remain available."
-            : "Latest live run stored in this browser."}
+              ? t(
+                  "Live extraction · up to three cases at a time.",
+                  "የቀጥታ ትንተና · በአንድ ጊዜ እስከ ሦስት ምሳሌዎች።",
+                )
+              : t(
+                  "Gemini is not configured. Calculation tests remain available.",
+                  "Gemini አልተዋቀረም። የስሌት ፈተናዎችን መጠቀም ይችላሉ።",
+                )
+            : t(
+                "Latest live run stored in this browser.",
+                "በዚህ አሳሽ የተቀመጠ የመጨረሻ ውጤት።",
+              )}
       </p>
       <div className="between wrap">
         <b>
@@ -122,8 +141,8 @@ export default function Lab() {
               (
                 results.reduce((s, r) => s + r.elapsed, 0) / results.length
               ).toFixed(2) +
-              " ms avg"
-            : "Not yet evaluated"}
+              t(" ms avg", " ሚሊሰከንድ በአማካይ")
+            : t("Not yet evaluated", "ገና አልተገመገመም")}
         </b>
         <div className="wrap">
           {mode !== 2 && (
@@ -142,12 +161,12 @@ export default function Lab() {
             >
               <Play />
               {busy >= 0
-                ? "Running #" + (busy + 1)
+                ? t("Running #", "በመፈተሽ ላይ #") + (busy + 1)
                 : batch.length
-                  ? "Run selected"
+                  ? t("Run selected", "የተመረጡትን ፈትሽ")
                   : mode === 0
-                    ? "Run all 30"
-                    : "Run first 3"}
+                    ? t("Run all 30", "30ዎቹን ፈትሽ")
+                    : t("Run first 3", "የመጀመሪያዎቹን 3 ፈትሽ")}
             </button>
           )}
           <button
@@ -173,13 +192,13 @@ export default function Lab() {
       </div>
       <div className="metrics">
         {[
-          "Exact order",
-          "Products",
-          "Quantities",
-          "Prices",
-          "Order cancellation",
-          "Clarification",
-          "Calculation",
+          t("Exact order", "ትክክለኛ ትዕዛዝ"),
+          t("Products", "ምርቶች"),
+          t("Quantities", "ብዛት"),
+          t("Prices", "ዋጋዎች"),
+          t("Order cancellation", "ስረዛ"),
+          t("Clarification", "ማብራሪያ"),
+          t("Calculation", "ስሌት"),
         ].map((s, i) => {
           const pct = stats.length
             ? Math.round(
@@ -196,8 +215,10 @@ export default function Lab() {
         })}
       </div>
       <small>
-        Exact, case-sensitive line order · amounts in santim · detection
-        includes true negatives · failed calls excluded from accuracy.
+        {t(
+          "Exact, case-sensitive line order · amounts in santim · detection includes true negatives · failed calls excluded from accuracy.",
+          "የምርት ቅደም ተከተልና የፊደል መጠን ይነጻጸራሉ። ዋጋ በሳንቲም ነው። ያልተሳኩ ጥሪዎች በትክክለኛነት መለኪያው ውስጥ አይካተቱም።",
+        )}
       </small>
       {dataset.map((x, i) => {
         const r = results.find((v) => v.index === i);
@@ -222,7 +243,7 @@ export default function Lab() {
                 />
               )}
               <b>
-                #{i + 1} · {x.group}
+                #{i + 1} · {label(x.group)}
               </b>
               {r && (
                 <small
@@ -233,8 +254,8 @@ export default function Lab() {
                   }
                 >
                   {r.actual && score(r.actual, x.expected)[0]
-                    ? "Match"
-                    : "Check"}{" "}
+                    ? t("Match", "ተዛምዷል")
+                    : t("Check", "ይከልሱ")}{" "}
                   · {r.elapsed.toFixed(2)} ms
                 </small>
               )}
@@ -244,7 +265,7 @@ export default function Lab() {
                   disabled={busy >= 0 || (mode === 1 && !available)}
                   onClick={() => run([i])}
                 >
-                  Run
+                  {t("Run", "ፈትሽ")}
                 </button>
               )}
             </div>
@@ -255,14 +276,16 @@ export default function Lab() {
               <pre>{x.chat}</pre>
               <div className="groups">
                 <pre>
-                  Expected{"\n"}
+                  {t("Expected", "የሚጠበቅ")}
+                  {"\n"}
                   {JSON.stringify(x.expected, null, 2)}
                 </pre>
                 <pre>
-                  Actual{"\n"}
+                  {t("Actual", "ውጤት")}
+                  {"\n"}
                   {r?.error ||
                     JSON.stringify(r?.actual, null, 2) ||
-                    "Not yet evaluated"}
+                    t("Not yet evaluated", "ገና አልተገመገመም")}
                 </pre>
               </div>
               <small>

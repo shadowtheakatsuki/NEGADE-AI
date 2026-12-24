@@ -70,7 +70,7 @@ export function OrderPanel({
   rename: (s: string) => void;
   locked: boolean;
 }) {
-  const { t, toast } = useApp(),
+  const { t, toast, label } = useApp(),
     [pay, set] = useState(""),
     [newItem, form] = useState(false),
     [custom, choose] = useState(""),
@@ -119,7 +119,7 @@ export function OrderPanel({
       )
       .join("\n") +
     "\n" +
-    r.method +
+    label(r.method) +
     " · " +
     t("Total", "ድምር") +
     " " +
@@ -179,7 +179,7 @@ export function OrderPanel({
                 #{a.source + 1} ·{" "}
                 {a.qty
                   ? t(a.note, "ብዛቱ ወደ " + a.qty + " የሚቀየረው የትኛው ምርት ነው?")
-                  : a.note}
+                  : label(a.note)}
               </button>
               {!stopped && !a.id.startsWith("auto-") && (
                 <div className="wrap">

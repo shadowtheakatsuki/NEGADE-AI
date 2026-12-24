@@ -18,7 +18,7 @@ export function Records({
   open: Open;
   create: () => void;
 }) {
-  const { t } = useApp(),
+  const { t, label } = useApp(),
     [search, find] = useState(""),
     [status, filter] = useState(""),
     [sort, by] = useState("Date"),
@@ -96,10 +96,12 @@ export function Records({
           value={status}
           onChange={(e) => filter(e.target.value)}
         >
-          <option value="">All statuses</option>
+          <option value="">{t("All statuses", "ሁሉም ሁኔታዎች")}</option>
           {["Draft", "Needs review", "Confirmed", "Fulfilled", "Cancelled"].map(
             (s) => (
-              <option key={s}>{s}</option>
+              <option value={s} key={s}>
+                {label(s)}
+              </option>
             ),
           )}
         </select>
@@ -108,9 +110,9 @@ export function Records({
           value={sort}
           onChange={(e) => by(e.target.value)}
         >
-          <option>Date</option>
-          <option>Value</option>
-          <option>Customer</option>
+          <option value="Date">{t("Date", "ቀን")}</option>
+          <option value="Value">{t("Value", "ዋጋ")}</option>
+          <option value="Customer">{t("Customer", "ደንበኛ")}</option>
         </select>
       </div>
       <div className="surface">
@@ -161,14 +163,16 @@ export function Records({
                   {o.id} · {o.date.slice(0, 10)}
                 </small>
               </b>
-              <span className="status">{r.status}</span>
+              <span className="status">{label(r.status)}</span>
               <b className="mono">{money(r.total)} ETB</b>
               <ArrowUpRight />
             </button>
           ))
         )}
         {limit < rows.length && (
-          <button onClick={() => more(limit + 15)}>Show more</button>
+          <button onClick={() => more(limit + 15)}>
+            {t("Show more", "ተጨማሪ አሳይ")}
+          </button>
         )}
       </div>
       {detail && (
@@ -179,11 +183,15 @@ export function Records({
               {l.qty} × {l.name} · {money((l.price || 0) * l.qty)} ETB
             </p>
           ))}
-          <p>Due · {money(current(detail.steps).due)} ETB</p>
+          <p>
+            {t("Due", "ቀሪ")} · {money(current(detail.steps).due)} ETB
+          </p>
           <button className="btn" onClick={() => open(detail)}>
-            Open order
+            {t("Open order", "ትዕዛዝ ክፈት")}
           </button>
-          <button onClick={() => open(detail, true)}>Invoice</button>
+          <button onClick={() => open(detail, true)}>
+            {t("Invoice", "ደረሰኝ")}
+          </button>
         </Modal>
       )}
     </div>
@@ -300,7 +308,7 @@ export function Inventory({
                   );
               }}
             >
-              Apply & lock
+              {t("Apply & lock", "ተግብር እና ቆልፍ")}
             </button>
           </div>
         );
@@ -340,7 +348,7 @@ export function Inventory({
             }}
           >
             <label>
-              Name · colour · size
+              {t("Name · colour · size", "ስም · ቀለም · መጠን")}
               <input
                 required
                 name="name"
@@ -349,7 +357,7 @@ export function Inventory({
               />
             </label>
             <label>
-              Unit price ETB
+              {t("Unit price ETB", "የአንዱ ዋጋ በብር")}
               <input
                 required
                 name="price"
@@ -358,7 +366,7 @@ export function Inventory({
               />
             </label>
             <label>
-              Stock
+              {t("Stock", "ክምችት")}
               <input
                 type="number"
                 min={0}
@@ -369,7 +377,7 @@ export function Inventory({
               />
             </label>
             <label>
-              Low stock threshold
+              {t("Low stock threshold", "ዝቅተኛ የክምችት ገደብ")}
               <input
                 type="number"
                 min={0}
@@ -379,7 +387,7 @@ export function Inventory({
                 defaultValue={item?.low ?? 3}
               />
             </label>
-            <button className="btn">Save product</button>
+            <button className="btn">{t("Save product", "ምርት አስቀምጥ")}</button>
           </form>
         </Modal>
       )}
@@ -395,7 +403,7 @@ export function Preferences({
   change: (s: Settings) => void;
   erase: () => void;
 }) {
-  const { t, toast } = useApp();
+  const { t, toast, available } = useApp();
   return (
     <div className="stack screen preferences">
       <h2>{t("Invoice settings", "የደረሰኝ ቅንብሮች")}</h2>
@@ -415,7 +423,7 @@ export function Preferences({
           </label>
         ))}
         <label>
-          Logo
+          {t("Logo", "አርማ")}
           <input
             type="file"
             accept="image/png,image/jpeg,image/webp"
@@ -433,16 +441,38 @@ export function Preferences({
         {c.logo && (
           <button onClick={() => change({ ...c, logo: "" })}>
             <img src={c.logo} alt="Store" width={60} />
-            Remove logo
+            {t("Remove logo", "አርማ አስወግድ")}
           </button>
         )}
       </div>
+      <section className="surface stack">
+        <h3>{t("Conversation analysis", "የውይይት ትንተና")}</h3>
+        <b className="accent">
+          {available
+            ? t("Gemini configured", "Gemini ተዘጋጅቷል")
+            : t("Local mode", "በመሣሪያዎ ላይ")}
+        </b>
+        <p>
+          {available
+            ? t(
+                "Review the chat or image before sending it. Local analysis is always available for new messages.",
+                "ከመላክዎ በፊት ጽሑፉን ወይም ምስሉን ይከልሱ። አዳዲስ መልዕክቶችን በመሣሪያዎ ላይ መተንተንም ይችላሉ።",
+              )
+            : t(
+                "Basic text analysis and samples run on this device. To enable Gemini for complex chats and screenshots, the site owner sets GEMINI_API_KEY on the server and redeploys.",
+                "ቀላል ውይይቶችና ምሳሌዎች በመሣሪያዎ ላይ ይሰራሉ። ለተወሳሰቡ ውይይቶችና ምስሎች የገጹ ባለቤት GEMINI_API_KEY በአገልጋዩ ላይ አስገብቶ ገጹን እንደገና ማሰማራት ይችላል።",
+              )}
+        </p>
+      </section>
       <button
         className="danger"
         onClick={() => {
           if (
             confirm(
-              "Delete all personal orders, settings, inventory and evaluation history on this browser? This cannot be undone.",
+              t(
+                "Delete all personal orders, settings, inventory and evaluation history on this browser? This cannot be undone.",
+                "በዚህ አሳሽ ውስጥ የተቀመጡ የግል ትዕዛዞች፣ ቅንብሮች፣ ክምችትና የግምገማ ታሪክ ይሰረዙ? ይህ ድርጊት አይቀለበስም።",
+              ),
             )
           )
             erase();
@@ -461,29 +491,31 @@ export function Help() {
       <div className="surface stack">
         <h3>01 · {t("Import & review", "ያስገቡ እና ይከልሱ")}</h3>
         <p>
-          Paste one line per message, labelled Customer: or Seller: (ገዢ: / ሻጭ:).
-          Check unknown senders. Without Gemini, enter products and amounts
-          directly in Order. Click a product, quantity or price to inspect its
-          source.
+          {t(
+            "Paste one message per line. Label the sender Customer: or Seller: (ገዢ: / ሻጭ:). Choose Analyse, then Analyse locally for basic orders. Select a quantity or price to see its source.",
+            "እያንዳንዱን መልዕክት በተለየ መስመር ይለጥፉ። በገዢ: ወይም ሻጭ: ይጀምሩ። ለቀላል ትዕዛዞች «ተንትን» ከዚያ «በመሣሪያዎ ተንትን» ይምረጡ። ምንጩን ለማየት ብዛቱን ወይም ዋጋውን ይጫኑ።",
+          )}
         </p>
-        <h3>02 · AI & privacy</h3>
+        <h3>02 · {t("AI & privacy", "AI እና ግላዊነት")}</h3>
         <p>
-          The server validates reviewed inputs and requests structured Gemini
-          events. Masking is best effort. Remove identifiers and crop images
-          before sending. Screenshots are processed in memory. Orders and
-          settings are unencrypted in browser storage. Export JSON before
-          clearing this browser. Samples are temporary.
+          {t(
+            "With your approval, the server sends the reviewed chat or image to Gemini. Check masked text and crop out private details. Screenshots stay in memory. Orders and settings are unencrypted in browser storage. Export JSON before clearing this browser. Samples are temporary.",
+            "ሲፈቅዱ የከለሱት ጽሑፍ ወይም ምስል ወደ Gemini ይላካል። የተደበቁ ቁጥሮችን ያረጋግጡ። የግል መረጃን ከምስሉ ይቁረጡ። ምስሎች ለጊዜው ብቻ ይቆያሉ። ትዕዛዞችና ቅንብሮች በአሳሹ ውስጥ ሳይመሰጠሩ ይቀመጣሉ። ከመሰረዝዎ በፊት JSON ያውርዱ። ምሳሌዎች ጊዜያዊ ናቸው።",
+          )}
         </p>
-        <h3>03 · Review & export</h3>
+        <h3>03 · {t("Review & export", "ግምገማ እና ማውረድ")}</h3>
         <p>
-          Amounts use integer santim. Verify transfers independently. Record
-          payment before applying stock as that locks the order. Invoice
-          summaries are not certified tax documents.
+          {t(
+            "Amounts use integer santim. Verify transfers independently. Record payment before deducting stock, which locks the order. Invoice summaries are not certified tax documents.",
+            "ስሌቱ በሳንቲም ይሰራል። ክፍያው ሂሳብዎ ውስጥ መግባቱን ያረጋግጡ። የክምችት ቅነሳ ትዕዛዙን ስለሚቆልፍ ክፍያውን ቀድመው ይመዝግቡ። ደረሰኙ የተረጋገጠ የግብር ሰነድ አይደለም።",
+          )}
         </p>
-        <h3>Shortcuts</h3>
+        <h3>{t("Shortcuts", "አቋራጮች")}</h3>
         <pre>
-          Ctrl / ⌘ K · Search and commands{"\n"}Ctrl Enter · Analyse{"\n"}Ctrl Z
-          / Y · Undo / redo{"\n"}← → · Timeline Esc · Close
+          Ctrl / ⌘ K · {t("Search and commands", "ፍለጋና ትዕዛዞች")}
+          {"\n"}Ctrl Enter · {t("Analyse", "ተንትን")}
+          {"\n"}Ctrl Z / Y · {t("Undo / redo", "መልስ / ድገም")}
+          {"\n"}← → · {t("Timeline", "የጊዜ መስመር")} · Esc · {t("Close", "ዝጋ")}
         </pre>
       </div>
     </div>

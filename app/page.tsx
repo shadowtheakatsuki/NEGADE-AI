@@ -18,15 +18,35 @@ export default function Home() {
     [available, connect] = useState(false);
   function sync() {
     set(place());
-    const id = new URLSearchParams(location.search).get("demo");
+    const params = new URLSearchParams(location.search),
+      id = params.get("demo");
     example(id && /^[0-3]$/.test(id) ? +id : undefined);
+    const locale = params.get("lang"),
+      theme = params.get("theme");
+    let a = false,
+      b = false;
+    try {
+      a = localStorage.am === "true";
+      b = localStorage.light === "true";
+    } catch {}
+    if (locale === "am" || locale === "en") a = locale === "am";
+    if (theme === "dark" || theme === "light") b = theme === "light";
+    lang(a);
+    mode(b);
+    try {
+      localStorage.am = String(a);
+      localStorage.light = String(b);
+    } catch {}
+  }
+  function prefer(a: boolean, b: boolean) {
+    const url = new URL(location.href);
+    url.searchParams.set("lang", a ? "am" : "en");
+    url.searchParams.set("theme", b ? "light" : "dark");
+    history.replaceState(null, "", url);
+    sync();
   }
   useEffect(() => {
     sync();
-    try {
-      lang(localStorage.am === "true");
-      mode(localStorage.light === "true");
-    } catch {}
     const online = () =>
       fetch("/api/analyse")
         .then((r) => r.json())
@@ -34,17 +54,23 @@ export default function Home() {
         .catch(() => connect(false));
     const offline = () => {
       connect(false);
-      toast("Offline · Local tools remain available");
+      toast(
+        document.documentElement.lang === "am"
+          ? "ከመስመር ውጭ · የመሣሪያዎን መሣሪያዎች መጠቀም ይችላሉ"
+          : "Offline · Local tools remain available",
+      );
     };
     online();
     void import("@/components/desk").catch(() => {});
     window.addEventListener("popstate", sync);
     window.addEventListener("offline", offline);
     window.addEventListener("online", online);
+    window.addEventListener("focus", online);
     return () => {
       window.removeEventListener("popstate", sync);
       window.removeEventListener("offline", offline);
       window.removeEventListener("online", online);
+      window.removeEventListener("focus", online);
     };
   }, []);
   useEffect(() => {
@@ -56,17 +82,17 @@ export default function Home() {
     return () => clearTimeout(id);
   }, [message]);
   function go(p: string, i?: number) {
-    history.pushState(
-      null,
-      "",
-      "/" +
-        (p === "home" ? "" : p) +
-        (i !== undefined
-          ? "?demo=" + i
-          : p === "paste" && page === "home"
-            ? "?new=1"
-            : ""),
-    );
+    const url = new URL("/" + (p === "home" ? "" : p), location.href);
+    if (i !== undefined) url.searchParams.set("demo", String(i));
+    else if (p === "paste" && page === "home") url.searchParams.set("new", "1");
+    if (
+      location.search.includes("lang=") ||
+      location.search.includes("theme=")
+    ) {
+      url.searchParams.set("lang", am ? "am" : "en");
+      url.searchParams.set("theme", light ? "light" : "dark");
+    }
+    history.pushState(null, "", url);
     sync();
     window.scrollTo({ top: 0, behavior: "instant" });
   }
@@ -80,18 +106,8 @@ export default function Home() {
           go,
           available,
           toast,
-          language: () => {
-            lang(!am);
-            try {
-              localStorage.am = !am;
-            } catch {}
-          },
-          toggle: () => {
-            mode(!light);
-            try {
-              localStorage.light = !light;
-            } catch {}
-          },
+          language: () => prefer(!am, light),
+          toggle: () => prefer(am, !light),
         }}
       >
         {page === "home" ? <Landing /> : <Desk page={page} sample={sample} />}

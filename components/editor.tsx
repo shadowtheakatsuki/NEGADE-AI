@@ -101,7 +101,7 @@ export default function Editor({
   settings: Settings;
   pick: (n: number) => void;
 }) {
-  const { t, toast, available } = useApp(),
+  const { t, toast, available, label } = useApp(),
     n = o.steps.length,
     last = Math.max(0, n - 1);
   const { i, jump, controls, seek } = usePlayer(n, last);
@@ -265,7 +265,24 @@ export default function Editor({
       text: safe ? mask(text) : text,
       id,
     }));
+  const pending = o.steps.some((s) => s.origin === "pending"),
+    final = hist[last] ?? empty();
+  function roleName(name: string) {
+    return name === "Customer"
+      ? t("Customer", "ገዢ")
+      : name === "Seller"
+        ? t("Seller", "ሻጭ")
+        : t("Unknown", "ያልታወቀ");
+  }
+  function showOrder() {
+    jump(last);
+    switchSide(1);
+    view(0);
+    open("");
+    mark(undefined);
+  }
   async function analyse() {
+    if (!available || busy) return;
     wait(true);
     fail("");
     try {
@@ -420,7 +437,20 @@ export default function Editor({
               </button>
             </div>
           </div>
-          <div className="messages">
+          <div
+            className="messages"
+            onPointerMove={(e) => {
+              if (
+                e.pointerType !== "mouse" ||
+                matchMedia("(prefers-reduced-motion: reduce)").matches
+              )
+                return;
+              const el = e.currentTarget,
+                b = el.getBoundingClientRect();
+              el.style.setProperty("--focus-x", e.clientX - b.left + "px");
+              el.style.setProperty("--focus-y", e.clientY - b.top + "px");
+            }}
+          >
             {!n && (
               <div className="empty">
                 <ClipboardPaste />
@@ -606,7 +636,9 @@ export default function Editor({
             <div className="notice between">
               {o.deducted ? "Stock applied · locked" : "Replay · read only"}
               {i !== last && (
-                <button onClick={() => jump(last)}>Latest →</button>
+                <button onClick={() => jump(last)}>
+                  {t("Latest", "የመጨረሻ")} →
+                </button>
               )}
             </div>
           )}
@@ -677,8 +709,8 @@ export default function Editor({
                       inspect(j, m.text);
                     }}
                   >
-                    <History />#{j + 1} · {m.origin} ·{" "}
-                    {hist[j].changes.join(" · ") || m.text}
+                    <History />#{j + 1} · {label(m.origin)} ·{" "}
+                    {hist[j].changes.map(label).join(" · ") || m.text}
                   </button>
                 ))}
               </div>
@@ -699,7 +731,7 @@ export default function Editor({
               </div>
               <p>“{o.steps[evidence.source].text}”</p>
               <small>
-                {o.steps[evidence.source].origin} ·{" "}
+                {label(o.steps[evidence.source].origin)} ·{" "}
                 {o.steps[evidence.source].actions.some(
                   (a) =>
                     [
@@ -765,7 +797,7 @@ export default function Editor({
                     " " +
                     (j + 1) +
                     " · " +
-                    hist[j].changes.join(" · ")
+                    hist[j].changes.map(label).join(" · ")
                   }
                   aria-current={j === i ? "step" : undefined}
                   onMouseEnter={() => preview(j)}
@@ -793,10 +825,10 @@ export default function Editor({
                   {t("Preview", "ቅድመ ዕይታ")} #{(peek ?? i) + 1}
                 </b>
               ) : (
-                s?.origin
+                label(s?.origin || "")
               )}{" "}
               ·{" "}
-              {moment.changes.join(" · ") ||
+              {moment.changes.map(label).join(" · ") ||
                 (inspecting ? o.steps[peek ?? i].text : s?.text)}
             </span>
             <b className="mono">
@@ -844,7 +876,9 @@ export default function Editor({
               ? t("Screenshot", "የስክሪን ምስል")
               : dialog === "paste"
                 ? t("Review conversation", "ውይይት ይከልሱ")
-                : t("Review before sending", "ከመላክዎ በፊት ይከልሱ")
+                : pending
+                  ? t("Analyse conversation", "ውይይቱን ተንትን")
+                  : t("Review your order", "ትዕዛዝዎን ይከልሱ")
           }
           close={() => {
             if (!busy) open("");
@@ -884,8 +918,8 @@ export default function Editor({
               {!available && (
                 <small className="warn">
                   {t(
-                    "Gemini unavailable. Use local rules after adding messages, or open a sample.",
-                    "Gemini አይገኝም። በእጅ ያስገቡ ወይም ምሳሌ ይክፈቱ።",
+                    "Add your chat, then choose Analyse to process it on this device.",
+                    "ውይይቱን ከጨመሩ በኋላ በመሣሪያዎ ለመተንተን «ተንትን» ይምረጡ።",
                   )}
                 </small>
               )}
@@ -918,74 +952,171 @@ export default function Editor({
             </>
           ) : (
             <>
-              <label className="row">
-                <input
-                  type="checkbox"
-                  checked={safe}
-                  onChange={() => privacy(!safe)}
-                />
-                {t("Mask phone and account numbers", "ስልክና የሂሳብ ቁጥር ደብቅ")}
-              </label>
-              <pre>{masked.map((m) => m.role + ": " + m.text).join("\n")}</pre>
-              <p>
-                {t(
-                  "Only the reviewed transcript goes to Google Gemini via our server. Check for sensitive details. Analysis replaces earlier extracted events and retains manual edits.",
-                  "የተከለሰው ጽሑፍ ለ Google Gemini ይላካል። የግል መረጃ ያረጋግጡ።",
-                )}
-              </p>
-              {!available && (
-                <p className="warn">
-                  {t(
-                    "Gemini unavailable. Keep editing manually or use a sample.",
-                    "Gemini አይገኝም። በእጅ ያርሙ ወይም ምሳሌ ይምረጡ።",
-                  )}
-                </p>
-              )}
-              {o.steps.some((s) => s.origin === "pending") && (
+              {pending ? (
                 <>
-                  <small>
+                  <p>
                     {t(
-                      "Local rules handle simple quantities, single-item seller quotes, pickup and payment claims. Review each result.",
-                      "የአካባቢ ደንቦች ቀላል ትዕዛዞችን ይተነትናሉ። ውጤቱን ይከልሱ።",
+                      "Check the conversation. Local analysis uses this device only and flags unfamiliar instructions for review.",
+                      "ውይይቱን ይመልከቱ። ትንተናው በመሣሪያዎ ላይ ብቻ ይደረጋል። ግልጽ ያልሆኑ መልዕክቶች ለግምገማ ይቀርባሉ።",
                     )}
-                  </small>
+                  </p>
+                  {!available && (
+                    <pre>
+                      {o.steps
+                        .filter((m) => m.origin === "pending")
+                        .map((m) => roleName(m.role) + ": " + m.text)
+                        .join("\n")}
+                    </pre>
+                  )}
+                </>
+              ) : (
+                <section className="analysisSummary">
+                  <div className="row">
+                    <ShieldCheck size={18} />
+                    {o.sample !== undefined
+                      ? t("Prepared sample", "የተዘጋጀ ምሳሌ")
+                      : o.steps.some((m) => m.origin === "gemini")
+                        ? t("Previous Gemini analysis", "የቀድሞ የGemini ትንተና")
+                        : t("Saved analysis", "የተቀመጠ ትንተና")}{" "}
+                    · {masked.length} {t("messages", "መልዕክቶች")}
+                  </div>
+                  {final.lines.map((l) => (
+                    <div key={l.name} className="between">
+                      <span>
+                        {l.qty} × {l.name}
+                      </span>
+                      <span className="mono">
+                        {l.price === null
+                          ? "—"
+                          : money(l.qty * l.price) + " ETB"}
+                      </span>
+                    </div>
+                  ))}
+                  {final.fee > 0 && (
+                    <div className="between">
+                      {t("Delivery", "ማድረሻ")}
+                      <span className="mono">{money(final.fee)} ETB</span>
+                    </div>
+                  )}
+                  {final.discount > 0 && (
+                    <div className="between">
+                      {t("Discount", "ቅናሽ")}
+                      <span className="mono">−{money(final.discount)} ETB</span>
+                    </div>
+                  )}
+                  <strong className="between">
+                    {final.state === "Cancelled"
+                      ? t("Cancelled", "ተሰርዟል")
+                      : t("Order total", "ጠቅላላ ዋጋ")}
+                    <span className="mono">
+                      {final.lines.some((l) => l.price === null)
+                        ? t("Price pending", "ዋጋ ይጠበቃል")
+                        : money(final.total) + " ETB"}
+                    </span>
+                  </strong>
+                  {final.claimed > 0 && (
+                    <p className="warn">
+                      {t("Payment to verify", "የሚረጋገጥ ክፍያ")} ·{" "}
+                      {money(final.claimed)} ETB
+                      {final.due >= final.claimed && (
+                        <>
+                          <br />
+                          {t("Balance if verified", "ከተረጋገጠ ቀሪ ሂሳብ")} ·{" "}
+                          {money(final.due - final.claimed)} ETB
+                        </>
+                      )}
+                    </p>
+                  )}
+                  {final.issues.length > 0 && (
+                    <small>
+                      {t("Needs review", "ግምገማ ይፈልጋል")} · {final.issues.length}
+                    </small>
+                  )}
+                </section>
+              )}
+              <div className="wrap">
+                {pending ? (
                   <button
                     disabled={busy}
                     className="btn"
                     onClick={() => {
                       apply({ ...o, steps: rules(o.steps) });
-                      open("");
-                      switchSide(1);
-                      view(0);
+                      showOrder();
                       toast(
-                        t("Local rules · Check the order", "የአካባቢ ደንቦች · ይከልሱ"),
+                        t(
+                          "Local analysis · Check the order",
+                          "ትንተናው ተጠናቋል · ትዕዛዙን ይከልሱ",
+                        ),
                       );
                     }}
                   >
+                    <ScanText />
                     {t("Analyse locally", "በመሣሪያዎ ተንትን")}
                   </button>
-                </>
-              )}
-              {busy && <div className="loading">Analysing…</div>}
-              <div className="wrap">
-                <button
-                  className={available ? "btn" : "chip"}
-                  disabled={busy || !masked.length}
-                  onClick={analyse}
-                >
-                  {error ? "Retry" : t("Send to Gemini", "ወደ Gemini ላክ")}
-                </button>
-                <button
-                  disabled={busy}
-                  onClick={() => {
-                    switchSide(1);
-                    view(0);
-                    open("");
-                  }}
-                >
-                  {t("Edit manually", "በእጅ አርም")}
-                </button>
+                ) : (
+                  <button disabled={busy} className="btn" onClick={showOrder}>
+                    {t("View order", "ትዕዛዝ ይመልከቱ")}
+                    <ArrowRight />
+                  </button>
+                )}
+                {pending && (
+                  <button disabled={busy} onClick={showOrder}>
+                    {t("Edit manually", "በእጅ አርም")}
+                  </button>
+                )}
               </div>
+              {available ? (
+                <details
+                  className="geminiDetails"
+                  open={pending || busy || !!error}
+                >
+                  <summary>
+                    {t(
+                      "Review before sending to Gemini",
+                      "ወደ Gemini ከመላክዎ በፊት ይከልሱ",
+                    )}
+                  </summary>
+                  <label className="row">
+                    <input
+                      type="checkbox"
+                      checked={safe}
+                      disabled={busy}
+                      onChange={() => privacy(!safe)}
+                    />
+                    {t("Mask phone and account numbers", "ስልክና የሂሳብ ቁጥር ደብቅ")}
+                  </label>
+                  <pre>
+                    {masked
+                      .map((m) => roleName(m.role) + ": " + m.text)
+                      .join("\n")}
+                  </pre>
+                  <p>
+                    {t(
+                      "Sending shares this transcript with Google Gemini through our server. Check for sensitive details first. New results replace extracted events and keep manual edits.",
+                      "ሲልኩ ይህ ጽሑፍ በአገልጋያችን በኩል ለ Google Gemini ይጋራል። የግል መረጃ ያረጋግጡ። በእጅ የተደረጉ ማስተካከያዎች ይቀመጣሉ።",
+                    )}
+                  </p>
+                  <button
+                    className="btn"
+                    disabled={busy || !masked.length}
+                    onClick={analyse}
+                  >
+                    <Send />
+                    {busy
+                      ? t("Analysing…", "በመተንተን ላይ…")
+                      : error
+                        ? t("Retry", "እንደገና ሞክር")
+                        : t("Send to Gemini", "ወደ Gemini ላክ")}
+                  </button>
+                </details>
+              ) : (
+                <small>
+                  {t(
+                    "On this device · Nothing sent to Gemini. Live analysis needs a server key.",
+                    "በዚህ መሣሪያ ላይ · ወደ Gemini ምንም አልተላከም። የቀጥታ ትንተና የአገልጋይ ቁልፍ ይፈልጋል።",
+                  )}
+                </small>
+              )}
             </>
           )}
           {error && (

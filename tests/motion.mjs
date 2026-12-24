@@ -7,7 +7,12 @@ export async function motionChecks(p, url, snap = async () => {}) {
   await p.emulateMedia({ reducedMotion: "no-preference" });
   await p.goto(url, { timeout: 35000 });
   await p.locator(".demo .verify").waitFor({ timeout: 12000 });
+  const initial = await p.locator(".landscape path").first().getAttribute("d");
   await p.mouse.move(140, 360);
+  await p.waitForFunction(
+    (d) => document.querySelector(".landscape path").getAttribute("d") !== d,
+    initial,
+  );
   await p.waitForFunction(() =>
     getComputedStyle(
       document.querySelector(".wovenField"),
@@ -26,6 +31,10 @@ export async function motionChecks(p, url, snap = async () => {}) {
   );
   await p.emulateMedia({ reducedMotion: "reduce" });
   await p.locator(".demo .billitem").first().hover();
+  assert.equal(
+    await p.locator(".landscape path").first().getAttribute("d"),
+    initial,
+  );
   assert.equal(
     await p
       .locator(".wovenField")

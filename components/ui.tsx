@@ -41,7 +41,12 @@ export const App = createContext({
   },
   available: false,
 });
-export const useApp = () => useContext(App);
+import { describe } from "@/lib/labels";
+const original = (s: string) => s;
+export function useApp() {
+  const context = useContext(App);
+  return { ...context, label: context.am ? describe : original };
+}
 export function Brand() {
   const { go } = useApp();
   return (
@@ -64,14 +69,24 @@ export function Switches() {
   const { t, toggle, language, light } = useApp();
   return (
     <>
-      <button className="lang" title="English / አማርኛ" onClick={language}>
+      <button
+        className="lang"
+        lang={t("am", "en")}
+        title="English / አማርኛ"
+        onClick={language}
+      >
         <Languages size={17} />
         <span>{t("አማርኛ", "English")}</span>
       </button>
       <button
         className="icon"
         aria-label="Toggle theme"
-        title={t("Toggle theme", "ገጽታ")}
+        aria-pressed={light}
+        title={
+          light
+            ? t("Use dark mode", "ጨለማ ገጽታ")
+            : t("Use light mode", "ብርሃን ገጽታ")
+        }
         onClick={toggle}
       >
         {light ? <Moon /> : <Sun />}
