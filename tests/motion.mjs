@@ -5,7 +5,10 @@ export async function motionChecks(p, url, snap = async () => {}) {
   p.on("pageerror", (e) => errors.push(e.message));
   await p.setViewportSize({ width: 1440, height: 960 });
   await p.emulateMedia({ reducedMotion: "no-preference" });
-  await p.goto(url, { timeout: 35000 });
+  const start = new URL(url);
+  start.searchParams.set("lang", "en");
+  start.searchParams.set("theme", "dark");
+  await p.goto(start.toString(), { timeout: 35000 });
   await p.locator(".demo .verify").waitFor({ timeout: 12000 });
   const initial = await p.locator(".landscape path").first().getAttribute("d");
   await p.mouse.move(140, 360);

@@ -8,6 +8,15 @@ AIGen Hackathon 2026 · Ethiopia · Local Business & Commerce
 
 Built by **Nahom Tesfaye**
 
+**[Open the live app](https://negade-ai.vercel.app)** · [Try a prepared order](https://negade-ai.vercel.app/workspace?demo=0) · [Paste a conversation](https://negade-ai.vercel.app/paste?new=1) · [Run the evaluation](https://negade-ai.vercel.app/evaluation)
+
+ነጋዴ በአማርኛና በእንግሊዝኛ የተጻፉ የደንበኞችን መልዕክቶች ወደ ትዕዛዝና ደረሰኝ ይቀይራል። [የልብስ ሱቁን ምሳሌ ይክፈቱ](https://negade-ai.vercel.app/workspace?demo=0&lang=am&theme=dark)። የዋጋውን ምንጭ ለማየት ዋጋውን ይጫኑ። ደንበኛው ገንዘብ እንደላከ ሲገልጽ ክፍያው የሚመዘገበው ነጋዴው ካረጋገጠ በኋላ ነው።
+
+| Interface | Dark | Light |
+| --- | --- | --- |
+| English | [Open dark](https://negade-ai.vercel.app/?lang=en&theme=dark) | [Open light](https://negade-ai.vercel.app/?lang=en&theme=light) |
+| አማርኛ | [ጨለማ ገጽታ](https://negade-ai.vercel.app/?lang=am&theme=dark) | [ብርሃን ገጽታ](https://negade-ai.vercel.app/?lang=am&theme=light) |
+
 ![Hovering the white hoodie shows the customer’s colour correction](docs/screens/pointer-invoice.png)
 
 ## The problem
@@ -16,21 +25,19 @@ An order in a Telegram or WhatsApp thread can change several times. A buyer swap
 
 NEGADÉ reconstructs an editable order from those messages, keeping the source beside the amount. English, Amharic and mixed chat are supported. Import is manual, with no linked messaging accounts.
 
-## First run
+## Try it in 30 seconds
 
-```sh
-npm ci
-npm run dev
-```
+1. Open the [clothing example](https://negade-ai.vercel.app/workspace?demo=0). Move the **Conversation Time Machine** to message 2, then message 3. A hoodie changes colour. The total stays at 3,600 ETB.
+2. Select the 1,200 ETB unit price to highlight the seller’s exact message. Jump to the last step and select **Analyse**. The customer reports 1,000 ETB. The full amount stays due until the merchant verifies receipt.
+3. Open the [electronics example](https://negade-ai.vercel.app/workspace?demo=2) and answer “Make it four.” Choose **USB-C cable**. The revised order adds a manual decision to the timeline and the total becomes 2,900 ETB.
+4. Open **Invoice**, switch languages and download a PDF. Demo orders are temporary. No account or key is required.
 
-Use Node 22.18 and npm. Open [the local app](http://localhost:3000) and choose **Try Live Demo**. No account or API key is required for the examples.
-
-1. Replay the clothing order. One of three black hoodies changes to white.
-2. Select a price. The original seller message explains the 1,200 ETB unit price.
-3. Compare the 3,600 ETB total with the conditional 2,600 ETB balance. Reported transfers remain unverified.
-4. Open Samples → Electronics and resolve “Make it four.” Choose the cables to see a 2,900 ETB order.
-5. Select the coffee sample and switch to Amharic for a printable PDF.
-6. Open the [evaluation lab](http://localhost:3000/evaluation) and run the calculation checks.
+| Open a business | Change to inspect | Expected result |
+| --- | --- | --- |
+| [Clothing](https://negade-ai.vercel.app/workspace?demo=0) | One of three hoodies becomes white | Two black, one white. 2,600 ETB balance if the claimed payment is verified |
+| [Bakery](https://negade-ai.vercel.app/workspace?demo=1) | Cake cancelled, pickup replaces delivery, cupcakes increase to a dozen | 12 × 85 ETB = 1,020 ETB |
+| [Electronics](https://negade-ai.vercel.app/workspace?demo=2) | A quantity correction could apply to two different products | 2,200 ETB until the merchant resolves it |
+| [Coffee](https://negade-ai.vercel.app/workspace?demo=3&lang=am) | Revised price and delivery, followed by a transliterated payment claim | 4,050 ETB total with 2,000 ETB awaiting verification |
 
 ![Source evidence in the workspace](docs/screens/evidence.png)
 
@@ -53,6 +60,31 @@ Customer: I’ll pick them up myself.
 Customer: 1000 ብር ልኬያለሁ
 ```
 
+### Which analysis is running?
+
+| Mode | What happens | Requires |
+| --- | --- | --- |
+| Prepared sample | The browser replays authored events. **Analyse** opens the saved order, with totals and review items. | No key |
+| Local analysis | Paste the text above into a new analysis, select **Add to conversation → Analyse → Analyse locally**. The parser recognizes specific phrases and flags unsupported instructions. | No key |
+| Live Gemini | Review the masked transcript and choose **Send to Gemini**. Image import sends a crop for transcription first, with a separate review before extraction. | A server credential and provider quota |
+
+The hosted build was verified in local mode. [Check its current configuration](https://negade-ai.vercel.app/api/analyse) for availability, configured model and prompt version. A configured key still needs a successful live request to establish provider access.
+
+<img src="docs/screens/analysis.png" width="650" alt="Prepared order with a reported payment awaiting verification"/> <img src="docs/screens/analysis-am.png" width="220" alt="Amharic review on a phone"/>
+
+## Run locally
+
+Use Node 22 and npm. In Windows Command Prompt, start in the parent folder where you want the project.
+
+```bat
+git clone https://github.com/shadowtheakatsuki/NEGADE-AI.git
+cd NEGADE-AI
+npm ci
+npm run dev
+```
+
+Open [localhost:3000](http://localhost:3000). If you already have the source, start in the folder containing `package.json` and skip cloning. [Deployment and troubleshooting](docs/deployment.md) covers CMD, Vercel, tests and live Gemini.
+
 ## Stack and architecture
 
 Next.js App Router, React, strict TypeScript, Tailwind CSS, CSS design tokens, Motion, Lucide, Recharts, Zod, @google/genai, Sharp, jsPDF and Playwright. Geist, Geist Mono, Space Grotesk and Noto Sans Ethiopic are bundled locally.
@@ -69,17 +101,27 @@ flowchart LR
  G -->|Manual corrections| F
 ```
 
-The model proposes events tied to message IDs. The reducer calculates money in integer santim. The model schema excludes payment verification. Messages are treated as untrusted input. Review every generated order before relying on it.
+Gemini proposes events tied to message IDs. The [server route](app/api/analyse/route.ts) validates inputs and model output. The [order engine](lib/engine.ts) reconstructs each state, calculates amounts in integer santim and reserves payment verification for the merchant. The browser can replay an existing order without another model request.
+
+| Looking for | Start here |
+| --- | --- |
+| Language switch, themes and deep links | [App entry](app/page.tsx), [labels](lib/labels.ts) and [design tokens](app/style.css) |
+| Interactive demo and pointer response | [Landing page](components/landing.tsx) and [motion](components/motion.tsx) |
+| Replay, evidence and correction | [Workspace editor](components/editor.tsx) and [order view](components/order.tsx) |
+| AI instructions and sample conversations | [Prompt](lib/prompt.ts), [local grammar](lib/rules.ts) and [samples](lib/samples.ts) |
+| Invoices, inventory and analytics | [PDF](components/invoice.tsx), [records](components/records.tsx) and [charts](components/analytics.tsx) |
+| Reproduce evaluation results | [Dataset](lib/dataset.ts), [method](docs/evaluation.md) and [tests](tests) |
 
 ## Environment
 
 | Variable | Purpose |
 | --- | --- |
 | GEMINI_API_KEY | Optional server-only credential for live chat, screenshot and evaluation requests |
+| GOOGLE_API_KEY | Optional fallback when GEMINI_API_KEY is empty. Use only one dedicated Gemini key. |
 | GEMINI_MODEL | Optional model override. Defaults to gemini-3.5-flash |
-| NEXT_PUBLIC_GITHUB_URL | Optional public link in navigation and footer |
+| NEXT_PUBLIC_GITHUB_URL | Optional override for the public repository link |
 
-See [.env.example](.env.example). Never commit .env.local. Read the [setup and Vercel handoff](docs/deployment.md).
+For local live analysis, stop the server and run `node scripts/setup-gemini.mjs` in CMD. It prompts privately and writes to the ignored `.env.local` file. Restart the server. On Vercel set `GEMINI_API_KEY` for Production in project settings and redeploy. Keep the key out of browser code, commits and screenshots. See [.env.example](.env.example) and the [deployment guide](docs/deployment.md).
 
 ## Quality and responsible AI
 

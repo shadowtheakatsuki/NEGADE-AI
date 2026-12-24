@@ -4,6 +4,8 @@
 
 Built by Nahom Tesfaye
 
+[Live app](https://negade-ai.vercel.app) · [Demo workspace](https://negade-ai.vercel.app/workspace?demo=0) · [GitHub](https://github.com/shadowtheakatsuki/NEGADE-AI) · [Evaluation](https://negade-ai.vercel.app/evaluation)
+
 ## Short description
 
 Turn a changing English or Amharic customer chat into an editable order and birr invoice. Replay any change, trace a price to its message and decide which payments to verify.
@@ -32,7 +34,6 @@ Ambiguous references and mixed-language price changes require explicit review. P
 
 ## Submission checklist
 
-- Publish only with the owner's authorization.
-- Add the resulting deployment and repository URLs to the submission and README.
+- Open the public site and repository from a signed-out browser. Confirm the README links resolve and the deployment matches the intended revision.
 - Verify the four demos on a clean browser. Check the local calculation lab and show live results only after actually running them.
 - Record the walkthrough in [demo-script.md](demo-script.md).

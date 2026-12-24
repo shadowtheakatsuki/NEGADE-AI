@@ -25,3 +25,15 @@ The initial brief requested deployment preparation only. Codex initialized a loc
 ## Motion polish and version control
 
 The follow-up request asked for cleaner pointer and hover interactions and authorized publishing the source to a new public GitHub repository. Codex added spring motion to the woven background, localized highlights to the feature cards, and traced hovered invoice lines to their actual source bubbles. The timeline can preview an event by pointer or keyboard without seeking. A review screenshot exposed a misleading zero on unpriced previews, which now show “Price pending”. The new browser test exercises pointer and keyboard interaction, reduced motion and the distinction between previewing and changing playback.
+
+## Screenshot diagnosis and bilingual review
+
+The owner asked to fix the Gemini problem visible in a screenshot, make the background interactive and provide English and Amharic with light and dark modes. The screenshot showed two missing-configuration messages on an already analysed sample. There was no local API key. Codex separated three states in the editor. Existing data opens an order review, pending lines offer a limited local parser, and live submission requires both server configuration and a separate user action. Added a terminal helper for private local setup and a server test for the alternate environment variable.
+
+The client now accepts shared language and theme parameters. The hero's woven paths respond to the pointer and return to rest. The browser reported different hydrated styles under reduced motion. Passing identical initial motion values and skipping pointer animation for reduced motion removed the warning. One repeat motion test inherited Amharic from the preceding session and looked for the English preview label. Explicit locale and theme parameters made this test independent of saved preferences.
+
+## Hosting and documentation
+
+The owner then authorized a Vercel deployment and requested a fuller repository explanation. The connected GitHub account could read the public repository but lacked write permission. Codex deployed the runtime files to Vercel directly, excluding local configuration, screenshots and test artifacts. Vercel assigned the production alias to the first build. The hosted status endpoint reported no configured key. No live evaluation or credit purchase was performed.
+
+The browser's deletion test caught a state update that wrote a blank store after deleting local data. Codex removed that state update and extended the test to cover the language, theme and lab data as well. The second production deployment includes the fix. Added the live links, a walkthrough in the README, Windows CMD commands, a mode comparison, release instructions and screenshots from the browser runs.

@@ -41,3 +41,11 @@ Windows, Node 22.18, Next 16.5.3 and Playwright with Chrome for Testing headless
 - PDFium rendered the generated Amharic coffee PDF for visual inspection. The data and font were readable. PDF accessibility and paper print output were not audited.
 
 This is targeted coverage. Not every action permutation or device capability has been exercised. See [limitations](limitations.md).
+
+## Hosted revision
+
+- Production source revision `1ae3cb9` built locally and on Vercel. ESLint and TypeScript completed successfully. Compiled Node test runs passed 43 core and 2 server tests. The API misuse and missing-key script passed against an isolated local instance.
+- Five Playwright flows ran through a local Chromium CDP harness. They cover the merchant workflow, interactions and deletion, responsive matrix, pointer and keyboard motion, and shared language links with consent. The final matrix had zero horizontal overflow failures in 56 checks. A separate development browser check found no recurring hydration warning after the fix.
+- The local review test exercised all four language/theme URLs, checked the sample totals, reloaded each workspace and asserted zero analysis POSTs. A simulated configured server then returned a deliberate 503 after explicit consent. The current order remained available. The synthetic failure appears in the browser network log.
+- The private setup helper was exercised with a mocked terminal and dummy values in a temporary directory. The test checked preservation of surrounding entries and an existing nonempty key.
+- Vercel reported the production deployment ready. HTTP checks through its connector returned 200 for the root, an Amharic light link, all four demo links, evaluation, settings, paste and the API status endpoint. The status endpoint reported `available: false`. These were HTTP checks of the hosted app. Interactive testing used the local production build. No live model, physical phone or independent signed-out remote browser session was tested.
