@@ -47,33 +47,25 @@ export async function layout(p, url, snap = async () => {}) {
   }
   await p.evaluate(() => scrollTo(0, 0));
   await p.waitForTimeout(400);
+  await p.evaluate(() => {
+    const original = HTMLDialogElement.prototype.showModal;
+    window.pasteOpens = 0;
+    HTMLDialogElement.prototype.showModal = function () {
+      if (this.querySelector("textarea")) window.pasteOpens++;
+      return original.call(this);
+    };
+  });
   await p.locator(".pitch .secondary").click();
   await p.locator("dialog textarea").waitFor();
   await snap("paste", 1440, 960);
   await snap("paste-phone", 360, 880);
   await p.keyboard.press("Escape");
+  await p.locator("dialog").waitFor({ state: "detached" });
+  assert.equal(await p.evaluate(() => window.pasteOpens), 1);
   await snap("blank-phone", 360, 880);
   await p.setViewportSize({ width: 1440, height: 960 });
   await snap("blank");
-  await p.getByText("Upload", { exact: true }).click();
-  await p
-    .locator("dialog input[type=file]")
-    .first()
-    .setInputFiles({
-      name: "bad.png",
-      mimeType: "image/png",
-      buffer: Buffer.from("bad"),
-    });
-  await p.locator("dialog [role=alert]").waitFor();
-  await p
-    .locator("dialog input[type=file]")
-    .first()
-    .setInputFiles("docs/screens/mobile.png");
-  await p.locator(".drop img").waitFor();
-  await p.locator("dialog").getByText("Rotate").click();
-  await p.waitForTimeout(400);
-  await snap("upload");
-  await p.keyboard.press("Escape");
+  assert.equal(await p.getByText("Upload", { exact: true }).count(), 0);
   await p.getByText("Samples", { exact: true }).click();
   await p.locator("dialog button").filter({ hasText: "Electronics" }).click();
   await matrix("workspace");

@@ -13,9 +13,6 @@ export async function localAnalysis(p, url, snap = async () => {}) {
       posts.push(r.url());
   });
   await p.emulateMedia({ reducedMotion: "reduce" });
-  await p.route("**/api/analyse", (route) =>
-    route.fulfill({ json: { available: false } }),
-  );
   const btn = (name) => p.getByRole("button", { name, exact: true }).first();
   for (const lang of ["am", "en"])
     for (const theme of ["light", "dark"]) {
@@ -56,23 +53,5 @@ export async function localAnalysis(p, url, snap = async () => {}) {
       );
     }
   assert.equal(posts.length, 0);
-  await p.route("**/api/analyse", (route) =>
-    route.request().method() === "GET"
-      ? route.fulfill({ json: { available: true } })
-      : route.fulfill({ status: 503, json: { error: "Synthetic outage" } }),
-  );
-  await p.goto(url + "/workspace?demo=0&lang=en&theme=dark");
-  await p.getByText("Gemini configured").first().waitFor();
-  await btn("Summary").click();
-  await p.locator(".geminiDetails summary").click();
-  assert.equal(posts.length, 0);
-  await btn("Send to Gemini").click();
-  await p.getByText("Synthetic outage").waitFor();
-  assert.equal(posts.length, 1);
-  await btn("View order").click();
-  assert.equal(await p.getByLabel("Quantity Black hoodie").inputValue(), "2");
   assert.deepEqual(problems, []);
-  console.log(
-    "Shared locale links, local analysis, consent and simulated API failure passed",
-  );
 }

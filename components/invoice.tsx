@@ -128,7 +128,18 @@ export async function pdf(o: Order, c: Settings, am: boolean) {
   flush();
   doc.save(o.id + ".pdf");
 }
-export function Invoice({ o, c }: { o: Order; c: Settings }) {
+export function Invoice({
+  o,
+  c,
+  historical,
+  review,
+}: {
+  o: Order;
+  c: Settings;
+  historical: boolean;
+  review: () => void;
+}) {
+  const r = current(o.steps);
   const { am, t, toast } = useApp(),
     { head, rows, tail } = bill(o, c, am),
     text = summary(o, c, am);
@@ -142,37 +153,64 @@ export function Invoice({ o, c }: { o: Order; c: Settings }) {
   }
   return (
     <div className="stack">
-      <div className="wrap">
-        <button
-          className="btn"
-          onClick={() => run(() => pdf(o, c, am), "PDF ✓")}
-        >
-          <Download />
-          PDF
-        </button>
-        <button className="chip" onClick={() => print()}>
-          <Printer />
-          {t("Print", "አትም")}
-        </button>
-        <button
-          className="chip"
-          onClick={() =>
-            run(() => navigator.clipboard.writeText(text), "Copied ✓")
-          }
-        >
-          <Copy />
-          {t("Copy", "ቅዳ")}
-        </button>
-        {typeof navigator !== "undefined" && !!navigator.share && (
+      {historical ||
+      r.state === "Cancelled" ||
+      !r.lines.length ||
+      r.issues.length ? (
+        <div className="review stack" role="status">
+          <b>
+            {historical
+              ? t(
+                  "This is an earlier version of the order.",
+                  "ይህ የቀድሞው የትዕዛዙ ቅጂ ነው።",
+                )
+              : r.state === "Cancelled"
+                ? t(
+                    "Order cancelled. Invoice export is closed.",
+                    "ትዕዛዙ ተሰርዟል። ደረሰኝ ማውረድ አይቻልም።",
+                  )
+                : t(
+                    "Check the order before sharing an invoice.",
+                    "ደረሰኙን ከማጋራትዎ በፊት ትዕዛዙን ይከልሱ።",
+                  )}
+          </b>
+          <button className="chip" onClick={review}>
+            {t("Review latest order", "የቅርብ ጊዜውን ትዕዛዝ ይከልሱ")}
+          </button>
+        </div>
+      ) : (
+        <div className="wrap">
+          <button
+            className="btn"
+            onClick={() => run(() => pdf(o, c, am), "PDF ✓")}
+          >
+            <Download />
+            PDF
+          </button>
+          <button className="chip" onClick={() => print()}>
+            <Printer />
+            {t("Print", "አትም")}
+          </button>
           <button
             className="chip"
-            onClick={() => run(() => navigator.share({ text }), "Shared")}
+            onClick={() =>
+              run(() => navigator.clipboard.writeText(text), "Copied ✓")
+            }
           >
-            <Share2 />
-            {t("Share", "አጋራ")}
+            <Copy />
+            {t("Copy", "ቅዳ")}
           </button>
-        )}
-      </div>
+          {typeof navigator !== "undefined" && !!navigator.share && (
+            <button
+              className="chip"
+              onClick={() => run(() => navigator.share({ text }), "Shared")}
+            >
+              <Share2 />
+              {t("Share", "አጋራ")}
+            </button>
+          )}
+        </div>
+      )}
       <div
         className="invoice stack"
         style={{ borderTop: "6px solid " + c.accent }}

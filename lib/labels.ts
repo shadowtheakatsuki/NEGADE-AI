@@ -13,7 +13,7 @@ const amharic: Record<string, string> = {
   local: "በመሣሪያዎ",
   manual: "በእጅ",
   pending: "ይጠበቃል",
-  gemini: "Gemini",
+  gemini: "የቀድሞ ትንተና",
   "Order cancelled": "ትዕዛዙ ተሰርዟል",
   "Add a product": "ምርት ይጨምሩ",
   "Which item should be removed?": "የትኛው ምርት ይወገድ?",
@@ -27,8 +27,20 @@ const amharic: Record<string, string> = {
   "Repeated message • check for duplicates": "መልዕክቱ ተደግሟል። ያረጋግጡ።",
   "Discount exceeds subtotal": "ቅናሹ ከድምሩ ይበልጣል",
   "Note added": "ማስታወሻ ተጨምሯል",
-  "No matching local rule. Try a suggestion or use Gemini.":
-    "ይህን መልዕክት መተንተን አልተቻለም። ከምሳሌዎቹ አንዱን ይሞክሩ።",
+  "Check the wording or edit this message": "መልዕክቱን ያረጋግጡ ወይም ያርሙ",
+  "Confirm the product and quantity": "ምርቱንና ብዛቱን ያረጋግጡ",
+  "Confirm the request before changing this order":
+    "ትዕዛዙን ከመቀየርዎ በፊት ጥያቄውን ያረጋግጡ",
+  "Check amount or quantity": "ዋጋውን ወይም ብዛቱን ያረጋግጡ",
+  "Check replacement product": "የሚተካውን ምርት ያረጋግጡ",
+  "Which product is this unit price for?": "ይህ የአንዱ ዋጋ ለየትኛው ምርት ነው?",
+  "Check product and unit price": "ምርቱንና የአንዱን ዋጋ ያረጋግጡ",
+  "Check how many to remove": "የሚቀነሰውን ብዛት ያረጋግጡ",
+  "Check product name, quantity or duplicate": "የምርቱን ስም፣ ብዛት ወይም ድግግሞሽ ያረጋግጡ",
+  "Label seller prices with Seller: or ሻጭ:": "የሻጩን ዋጋ በሻጭ: ወይም በSeller: ይጀምሩ",
+  "Check delivery fee": "የማድረሻ ክፍያውን ያረጋግጡ",
+  "Identify the sender": "ላኪውን ይለዩ",
+  "Order cancelled • start a new order": "ትዕዛዙ ተሰርዟል። አዲስ ትዕዛዝ ይጀምሩ",
   English: "እንግሊዝኛ",
   Amharic: "አማርኛ",
   Mixed: "ድብልቅ",
@@ -53,6 +65,7 @@ const amharic: Record<string, string> = {
 export function describe(text: string) {
   if (Object.hasOwn(amharic, text)) return amharic[text];
   return text
+    .replace(/^Approve proposed amount/, "የቀረበውን ዋጋ ያረጋግጡ")
     .replace(/^Added (.+)$/, "$1 ተጨምሯል")
     .replace(/^Removed (.+)$/, "$1 ተወግዷል")
     .replace(/^Reported (.+) · verify receipt$/, "የተገለጸ ክፍያ · $1 · መግባቱን ያረጋግጡ")

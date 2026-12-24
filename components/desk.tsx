@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import dynamic from "next/dynamic";
 import {
   LayoutDashboard,
@@ -68,7 +68,7 @@ const links = [
   ["invoices", "Invoices", "ደረሰኞች", ReceiptText],
   ["inventory", "Inventory", "ክምችት", Box],
   ["analytics", "Analytics", "ትንታኔ", ChartNoAxesCombined],
-  ["evaluation", "AI Evaluation", "የ AI ግምገማ", FlaskConical],
+  ["evaluation", "Order tests", "የትዕዛዝ ሙከራዎች", FlaskConical],
   ["settings", "Settings", "ቅንብሮች", Settings2],
   ["docs", "Documentation", "መመሪያ", BookOpen],
 ] as const;
@@ -79,7 +79,7 @@ export default function Desk({
   sample?: number;
   page: string;
 }) {
-  const { go, t, language, toggle, available, toast } = useApp();
+  const { go, t, language, toggle, toast } = useApp();
   const [mine, store] = useState<Store>(() =>
       page === "paste" && location.search.includes("new=1")
         ? { ...load(), selected: "" }
@@ -96,6 +96,7 @@ export default function Desk({
     db = sandbox ? test : mine,
     set = sandbox ? save : store;
   const [draft, newDraft] = useState(blank);
+  const activeSample = useRef(sample);
   const order = db.orders.find((o) => o.id === db.selected) || draft;
   const panel = page === "paste" || page === "invoice" ? "workspace" : page;
   useEffect(() => {
@@ -104,8 +105,13 @@ export default function Desk({
       url.searchParams.delete("new");
       history.replaceState(null, "", url);
     }
-    save(initial(sample));
-    reset((n) => n + 1);
+    // Initial state and explicit sample selections are already populated.
+    // Only browser history changes need to rebuild the sample here.
+    if (activeSample.current !== sample) {
+      activeSample.current = sample;
+      save(initial(sample));
+      reset((n) => n + 1);
+    }
   }, [sample]);
   useEffect(() => {
     try {
@@ -138,6 +144,7 @@ export default function Desk({
     show("");
   }
   function pick(n: number) {
+    activeSample.current = n;
     save(initial(n));
     go("workspace", n);
     reset((x) => x + 1);
@@ -234,21 +241,17 @@ export default function Desk({
         <Brand />
         <button
           className="btn"
-          title="New Analysis"
+          title={t("Paste a chat", "ውይይት ለጥፍ")}
           onClick={() => create("paste")}
         >
           <Plus />
-          <span>{t("New Analysis", "አዲስ ትንተና")}</span>
+          <span>{t("Paste a chat", "ውይይት ለጥፍ")}</span>
         </button>
         <nav>{buttons}</nav>
         <div className="sideEnd stack">
           <div className="row">
-            <i className={available ? "online" : "offline"} />
-            <small>
-              {available
-                ? t("Gemini configured", "Gemini ተዘጋጅቷል")
-                : t("Local mode", "የአካባቢ ሁነታ")}
-            </small>
+            <i className="online" />
+            <small>{t("On this device", "በመሣሪያዎ ላይ")}</small>
           </div>
           <div className="row">
             <Switches />

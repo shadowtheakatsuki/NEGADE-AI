@@ -69,7 +69,13 @@ export type Line = {
   price: number | null;
   refs: { name: number; qty: number; price: number };
 };
-export type Issue = { id: string; source: number; note: string; qty?: number };
+export type Issue = {
+  id: string;
+  source: number;
+  note: string;
+  qty?: number;
+  unitPrice?: number;
+};
 export const money = (n: number) =>
   (n / 100).toLocaleString("en-US", {
     minimumFractionDigits: n % 100 ? 2 : 0,
@@ -104,15 +110,25 @@ export function empty() {
   };
 }
 export type RecordState = ReturnType<typeof empty>;
-export function replay(steps: Step[]) {
+export function replay(
+  steps: Step[],
+  prepare?: (message: Step, before: Readonly<RecordState>) => Step,
+) {
   const r = empty(),
     ids = new Set<string>(),
     seen = new Set<string>();
-  return steps.map((s, i) => {
+  return steps.map((raw, i) => {
+    const s = prepare ? prepare(raw, r) : raw;
     r.changes = [];
     const manual = s.origin === "manual" && s.role === "Merchant";
-    function flag(note: string, qty?: number) {
-      r.issues.push({ source: i, id: s.id + "-" + r.issues.length, note, qty });
+    function flag(note: string, qty?: number, unitPrice?: number) {
+      r.issues.push({
+        source: i,
+        id: s.id + "-" + r.issues.length,
+        note,
+        qty,
+        unitPrice,
+      });
       r.changes.push(note);
     }
     if (ids.has(s.id)) {
@@ -121,11 +137,22 @@ export function replay(steps: Step[]) {
     }
     ids.add(s.id);
     if (s.origin === "pending") flag("Analyse or review this message");
-    const signature = s.role + ":" + norm(s.text);
+    const signature =
+      s.role +
+      ":" +
+      norm(s.text.replace(/(\d),(?=\d{3}\b)/g, "$1").replace(/[.!።]+$/, ""));
     if (
       !manual &&
       seen.has(signature) &&
-      s.actions.some((a) => ["ADD_ITEM", "REPORT_PAYMENT"].includes(a.type))
+      (s.actions.some((a) =>
+        [
+          "ADD_ITEM",
+          "REPORT_PAYMENT",
+          "CHANGE_VARIANT",
+          "REMOVE_ITEM",
+        ].includes(a.type),
+      ) ||
+        /\b(?:add|more|remove|drop|cancel)\b|ቀንስ|ጨምር|ሰርዝ/i.test(s.text))
     )
       flag("Repeated message • check for duplicates");
     else
@@ -140,7 +167,16 @@ export function replay(steps: Step[]) {
         const line = r.lines.find((l) => norm(l.name) === norm(item));
         const say = (t: string) => r.changes.push(t);
         if (a.uncertain || type === "REQUEST_CLARIFICATION") {
-          flag(a.note || "Check this instruction", q);
+          const unitPrice =
+            s.origin === "local" &&
+            s.role === "Seller" &&
+            n &&
+            Number.isSafeInteger(n) &&
+            n > 0 &&
+            n <= 1e9
+              ? n
+              : undefined;
+          flag(a.note || "Check this instruction", q, unitPrice);
           continue;
         }
         if (type === "RESOLVE" && manual) {
@@ -163,7 +199,7 @@ export function replay(steps: Step[]) {
           say("Note added");
           continue;
         }
-        if (r.state === "Cancelled" && type !== "VERIFY") {
+        if (r.state === "Cancelled") {
           flag("Order cancelled • start a new order");
           continue;
         }
@@ -242,7 +278,7 @@ export function replay(steps: Step[]) {
                 ...line,
                 name: v,
                 qty: q,
-                refs: { ...line.refs, name: i },
+                refs: { ...line.refs, name: i, qty: i },
               });
             } else {
               line.name = v;
@@ -274,7 +310,7 @@ export function replay(steps: Step[]) {
           case "SET_DELIVERY":
           case "SET_PICKUP":
             r.method = type === "SET_PICKUP" ? "Pickup" : "Delivery";
-            r.fee = type === "SET_PICKUP" ? 0 : (n ?? 0);
+            r.fee = type === "SET_PICKUP" ? 0 : (n ?? r.fee);
             r.refs.fee = i;
             if (type === "SET_DELIVERY" && n === undefined)
               flag("Check delivery fee");
@@ -318,7 +354,7 @@ export function replay(steps: Step[]) {
     seen.add(signature);
     r.subtotal = r.lines.reduce((t, l) => t + l.qty * (l.price ?? 0), 0);
     r.total =
-      r.state === "Cancelled"
+      r.state === "Cancelled" || !r.lines.length
         ? 0
         : Math.max(0, r.subtotal - r.discount) + r.fee;
     r.due = Math.max(0, r.total - r.paid);
@@ -399,8 +435,13 @@ export function parse(text: string): Step[] {
     .split(/\r?\n/)
     .filter((t) => t.trim())
     .map((t) => {
-      const match = t.match(
-        /^(customer|seller|merchant|ሻጭ|ገዢ|unknown|\?)\s*:\s*/i,
+      const line = t.trim().replace(/^[\u200e\u200f]+/, "");
+      const stamp = line.match(
+        /^\[?(?:\d{1,4}[/-]\d{1,2}[/-]\d{1,4},?\s+)?(\d{1,2}:\d\d(?::\d\d)?(?:\s?[ap]m)?)\]?\s*(?:-\s*)?/i,
+      );
+      const body = line.slice(stamp?.[0].length ?? 0);
+      const match = body.match(
+        /^(customer|buyer|seller|merchant|ሻጭ|ገዢ|ገዥ|ደንበኛ|unknown|\?)\s*[:፡፦]\s*/i,
       );
       return {
         id: uid(),
@@ -411,9 +452,9 @@ export function parse(text: string): Step[] {
             : /unknown|\?/.test(match[1].toLowerCase())
               ? "Unknown"
               : "Customer",
-        text: t.slice(match?.[0].length || 0).trim(),
+        text: body.slice(match?.[0].length || 0).trim(),
         origin: "pending",
-        time: now(),
+        time: stamp?.[1] ?? now(),
         actions: [],
       };
     });

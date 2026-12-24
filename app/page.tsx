@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useState } from "react";
+import { flushSync } from "react-dom";
 import { MotionConfig } from "motion/react";
 import { App } from "@/components/ui";
 import { sampleIndex } from "@/lib/samples";
@@ -15,8 +16,7 @@ export default function Home() {
     [light, mode] = useState(false),
     [page, set] = useState("home"),
     [sample, example] = useState<number>(),
-    [message, toast] = useState(""),
-    [available, connect] = useState(false);
+    [message, toast] = useState("");
   function sync() {
     set(place());
     const params = new URLSearchParams(location.search),
@@ -40,38 +40,48 @@ export default function Home() {
     } catch {}
   }
   function prefer(a: boolean, b: boolean) {
-    const url = new URL(location.href);
-    url.searchParams.set("lang", a ? "am" : "en");
-    url.searchParams.set("theme", b ? "light" : "dark");
-    history.replaceState(null, "", url);
-    sync();
+    const root = document.documentElement;
+    const effect = a !== am ? "language" : "theme";
+    const update = () => {
+      const url = new URL(location.href);
+      url.searchParams.set("lang", a ? "am" : "en");
+      url.searchParams.set("theme", b ? "light" : "dark");
+      history.replaceState(history.state, "", url);
+      flushSync(sync);
+    };
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      update();
+      return;
+    }
+    if (!document.startViewTransition) {
+      update();
+      document.body.animate?.([{ opacity: 0.55 }, { opacity: 1 }], {
+        duration: 200,
+      });
+      return;
+    }
+    if (root.dataset.switching) return;
+    root.dataset.switching = effect;
+    const transition = document.startViewTransition(update);
+    void transition.finished.finally(() => {
+      delete root.dataset.switching;
+    });
   }
   useEffect(() => {
     sync();
-    const online = () =>
-      fetch("/api/analyse")
-        .then((r) => r.json())
-        .then((r) => connect(r.available))
-        .catch(() => connect(false));
     const offline = () => {
-      connect(false);
       toast(
         document.documentElement.lang === "am"
           ? "ከመስመር ውጭ · በመሣሪያዎ ላይ መስራት ይችላሉ"
-          : "Offline · Local tools remain available",
+          : "Offline · You can keep editing this order",
       );
     };
-    online();
     void import("@/components/desk").catch(() => {});
     window.addEventListener("popstate", sync);
     window.addEventListener("offline", offline);
-    window.addEventListener("online", online);
-    window.addEventListener("focus", online);
     return () => {
       window.removeEventListener("popstate", sync);
       window.removeEventListener("offline", offline);
-      window.removeEventListener("online", online);
-      window.removeEventListener("focus", online);
     };
   }, []);
   useEffect(() => {
@@ -105,7 +115,6 @@ export default function Home() {
           light,
           t: (en, a) => (am ? a : en),
           go,
-          available,
           toast,
           language: () => prefer(!am, light),
           toggle: () => prefer(am, !light),

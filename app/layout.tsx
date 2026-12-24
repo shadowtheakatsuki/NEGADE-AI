@@ -6,7 +6,7 @@ import "./style.css";
 import "./interaction.css";
 import "./examples.css";
 export const metadata = {
-  title: "NEGADÉ AI · ነጋዴ — From conversation to commerce",
+  title: "NEGADÉ · ነጋዴ — Chat orders and invoices",
   description:
     "Turn English and Amharic customer chats into traceable orders and invoices in Ethiopian birr.",
 };

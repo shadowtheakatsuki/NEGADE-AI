@@ -11,7 +11,7 @@ import {
   Check,
   Truck,
 } from "lucide-react";
-import { useApp, Count } from "./ui";
+import { useApp, OrderTotal } from "./ui";
 import {
   Action,
   Order,
@@ -119,8 +119,12 @@ export function OrderPanel({
       )
       .join("\n") +
     "\n" +
-    label(r.method) +
-    " · " +
+    (r.method === "Unspecified"
+      ? ""
+      : label(r.method) + (r.fee ? " · " + money(r.fee) + " ETB" : "") + "\n") +
+    (r.discount
+      ? t("Discount", "ቅናሽ") + " · " + money(r.discount) + " ETB\n"
+      : "") +
     t("Total", "ድምር") +
     " " +
     money(r.total) +
@@ -140,7 +144,7 @@ export function OrderPanel({
       <div className="between">
         <b className="mono">#{o.id}</b>
         <strong className="mono accent">
-          <Count value={r.total} /> ETB
+          <OrderTotal value={r.total} /> ETB
         </strong>
         <span className="status">
           {t(
@@ -180,9 +184,34 @@ export function OrderPanel({
                 {a.qty
                   ? t(a.note, "ብዛቱ ወደ " + a.qty + " የሚቀየረው የትኛው ምርት ነው?")
                   : label(a.note)}
+                {a.unitPrice ? " · " + money(a.unitPrice) + " ETB" : ""}
               </button>
               {!stopped && !a.id.startsWith("auto-") && (
                 <div className="wrap">
+                  {a.unitPrice &&
+                    r.lines.map((l) => (
+                      <button
+                        className="chip"
+                        key={l.name}
+                        onClick={() => {
+                          commit(
+                            l.name +
+                              " · " +
+                              money(a.unitPrice!) +
+                              " ETB · #" +
+                              (a.source + 1),
+                            {
+                              type: "SET_UNIT_PRICE",
+                              item: l.name,
+                              amount: a.unitPrice,
+                            },
+                            { type: "RESOLVE", resolve: a.id },
+                          );
+                        }}
+                      >
+                        {l.name}
+                      </button>
+                    ))}
                   {a.qty &&
                     r.lines.map((l) => (
                       <button
@@ -206,7 +235,7 @@ export function OrderPanel({
                       {t("Both / all", "ሁሉንም")}
                     </button>
                   )}
-                  {r.lines.length > 0 && (
+                  {!a.unitPrice && r.lines.length > 0 && (
                     <button
                       className="chip"
                       onClick={() => {
@@ -214,7 +243,7 @@ export function OrderPanel({
                         item(r.lines[0].name);
                       }}
                     >
-                      {t("Custom correction", "ማስተካከያ")}
+                      {t("Set quantity", "ብዛት አስገባ")}
                     </button>
                   )}
                   <button onClick={() => resolve(a, [])}>
@@ -239,7 +268,7 @@ export function OrderPanel({
                         onChange={(e) => q(e.target.value)}
                       />
                       <button onClick={() => resolve(a, [target], +qty)}>
-                        Apply
+                        {t("Apply", "አስተካክል")}
                       </button>
                     </div>
                   )}
@@ -468,7 +497,7 @@ export function OrderPanel({
         <div className="between total">
           {t("Total", "ጠቅላላ")}
           <b className="mono">
-            <Count value={r.total} /> ETB
+            <OrderTotal value={r.total} /> ETB
           </b>
         </div>
         <div className="between">
@@ -556,7 +585,7 @@ export function OrderPanel({
           <button
             className="danger"
             onClick={() => {
-              if (confirm("Cancel this order?"))
+              if (confirm(t("Cancel this order?", "ይህ ትዕዛዝ ይሰረዝ?")))
                 commit("Cancelled", { type: "CANCEL_ORDER" });
             }}
           >
@@ -564,23 +593,26 @@ export function OrderPanel({
           </button>
         </div>
       )}
-      {!!r.lines.length && r.state !== "Cancelled" && (
-        <details>
-          <summary>{t("Customer confirmation", "የደንበኛ ማረጋገጫ")}</summary>
-          <pre>{msg}</pre>
-          <button
-            onClick={() =>
-              navigator.clipboard
-                .writeText(msg)
-                .then(() => toast("Copied ✓"))
-                .catch(() => toast("Select and copy the text manually."))
-            }
-          >
-            <Copy />
-            {t("Copy for Telegram", "ለቴሌግራም ቅዳ")}
-          </button>
-        </details>
-      )}
+      {!!r.lines.length &&
+        !r.issues.length &&
+        !locked &&
+        r.state !== "Cancelled" && (
+          <details>
+            <summary>{t("Customer confirmation", "የደንበኛ ማረጋገጫ")}</summary>
+            <pre>{msg}</pre>
+            <button
+              onClick={() =>
+                navigator.clipboard
+                  .writeText(msg)
+                  .then(() => toast("Copied ✓"))
+                  .catch(() => toast("Select and copy the text manually."))
+              }
+            >
+              <Copy />
+              {t("Copy for Telegram", "ለቴሌግራም ቅዳ")}
+            </button>
+          </details>
+        )}
     </div>
   );
 }

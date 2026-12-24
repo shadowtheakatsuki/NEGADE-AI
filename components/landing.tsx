@@ -1,9 +1,9 @@
 "use client";
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import {
   ArrowRight,
   ArrowUpRight,
-  Play,
+  CirclePlay,
   ScanText,
   MessageCircle,
   MessagesSquare,
@@ -46,7 +46,8 @@ import {
   shops,
 } from "./ui";
 import { current, replay, money, Step, RecordState } from "@/lib/engine";
-import { demo, samples, local } from "@/lib/samples";
+import { demo, samples } from "@/lib/samples";
+import { rules } from "@/lib/rules";
 import { pdf, defaults } from "./invoice";
 const git =
   process.env.NEXT_PUBLIC_GITHUB_URL ||
@@ -491,7 +492,7 @@ function Showcase() {
                     key={l.name}
                   >
                     {l.qty} × {l.name}
-                    <b>{money(l.qty * l.price!)} ETB</b>
+                    <b>{l.price === null ? "—" : money(l.qty * l.price)} ETB</b>
                   </div>
                 ))}
                 <div className="between muted">
@@ -728,7 +729,7 @@ const prompts = [
   "Make it two instead.",
   "Remove delivery.",
   "Change everything to blue.",
-  "አንዱን ቀይ አድርገው",
+  "አንዱን ቲሸርት ቀይ አድርገው",
 ];
 function Playground() {
   const { t, go, label } = useApp(),
@@ -751,23 +752,26 @@ function Playground() {
     ],
   };
   const r = current(
-    msg
-      ? [
-          base,
-          {
-            ...base,
-            id: "try",
-            role: "Customer",
-            text: msg,
-            actions: local(msg, ["Black tee", "Red cap"]),
-          },
-        ]
-      : [base],
+    rules(
+      msg
+        ? [
+            base,
+            {
+              ...base,
+              id: "try",
+              role: "Customer",
+              origin: "pending",
+              text: msg,
+              actions: [],
+            },
+          ]
+        : [base],
+    ),
   );
   return (
     <section className="block split" id="playground">
       <div className="stack">
-        <div className="eyebrow">03 / {t("AI Playground", "AI ሙከራ")}</div>
+        <div className="eyebrow">03 / {t("Try a correction", "እርማት ይሞክሩ")}</div>
         <h2>{t("Change your mind.", "ሀሳብዎን ይቀይሩ።")}</h2>
         <p>
           {t(
@@ -827,7 +831,7 @@ function Playground() {
         {r.lines.map((l) => (
           <div className="between" key={l.name}>
             {l.qty} × {l.name}
-            <b>{money(l.qty * l.price!)}</b>
+            <b>{l.price === null ? "—" : money(l.qty * l.price)}</b>
           </div>
         ))}
         <p>
@@ -836,11 +840,68 @@ function Playground() {
         <h3 className="accent">
           <Count value={r.total} /> ETB
         </h3>
-        <small>{r.changes.map(label).join(" · ")}</small>
+        <small
+          role="status"
+          key={msg}
+          className={r.issues.length ? "changeFeedback warn" : "changeFeedback"}
+        >
+          {msg &&
+            (r.issues.length
+              ? r.issues.map((a) => label(a.note)).join(" · ")
+              : r.changes.map(label).join(" · "))}
+        </small>
       </div>
     </section>
   );
 }
+function VideoDemo() {
+  const { t } = useApp();
+  const [open, setOpen] = useState(false);
+  const video = useRef<HTMLVideoElement>(null);
+  const title = t("NEGADÉ in 30 seconds", "ነጋዴ በ30 ሰከንድ");
+
+  return (
+    <>
+      <button
+        type="button"
+        className="watchDemo"
+        aria-haspopup="dialog"
+        onClick={() => setOpen(true)}
+      >
+        <CirclePlay aria-hidden />
+        {t("Watch demo", "ቪዲዮውን ይመልከቱ")}
+        <span className="mono">0:30</span>
+      </button>
+      {open && (
+        <Modal
+          title={title}
+          close={() => {
+            video.current?.pause();
+            setOpen(false);
+          }}
+        >
+          <video
+            ref={video}
+            className="demoVideo"
+            aria-label={t(
+              "Order walkthrough with English narration and captions",
+              "የትዕዛዝ አሰራር በእንግሊዝኛ ድምፅና ጽሑፍ",
+            )}
+            src="/negade-demo-v2.mp4"
+            width={1920}
+            height={1080}
+            controls
+            playsInline
+            autoPlay
+          >
+            <a href="/negade-demo-v2.mp4">{title}</a>
+          </video>
+        </Modal>
+      )}
+    </>
+  );
+}
+
 export default function Landing() {
   const { go, t } = useApp(),
     [idx, pick] = useState(0),
@@ -857,7 +918,7 @@ export default function Landing() {
     <>
       <a href="#product">{t("Product", "ምርት")}</a>
       <a href="#how">{t("How it works", "አሰራር")}</a>
-      <a href="#playground">{t("AI Playground", "AI ሙከራ")}</a>
+      <a href="#playground">{t("Try a correction", "እርማት ይሞክሩ")}</a>
       <button onClick={() => go("evaluation")}>
         {t("Evaluation", "ግምገማ")}
       </button>
@@ -923,7 +984,7 @@ export default function Landing() {
             </p>
             <div className="actions">
               <button className="btn" onClick={() => go("workspace", idx)}>
-                <Play fill="currentColor" />
+                <MessagesSquare />
                 {t("Try an example", "ምሳሌ ይሞክሩ")}
               </button>
               <button className="btn secondary" onClick={() => go("paste")}>
@@ -931,13 +992,13 @@ export default function Landing() {
                 {t("Paste my chat", "ውይይቴን ለጥፍ")}
               </button>
             </div>
-            <small className="row">
-              <Check size={15} />
-              {t(
-                "No account needed. Try an example first.",
-                "መለያ አያስፈልግም። በምሳሌ ይጀምሩ።",
-              )}
-            </small>
+            <div className="demoLinks">
+              <VideoDemo />
+              <small className="row">
+                <Check size={15} />
+                {t("No account needed", "መለያ አያስፈልግም")}
+              </small>
+            </div>
           </div>
           <Demo index={idx} pick={pick} />
         </section>
@@ -956,10 +1017,6 @@ export default function Landing() {
           <Camera />
           Instagram
         </b>
-        <b>
-          <ScanText />
-          {t("Screenshots", "የስክሪን ምስል")}
-        </b>
       </div>
       <div className="containerX">
         <Showcase />
@@ -970,7 +1027,7 @@ export default function Landing() {
             <h2>{t("You stay in control.", "ውሳኔው የእርስዎ ነው።")}</h2>
             <button className="link" onClick={() => go("evaluation")}>
               <Activity />
-              {t("Inspect AI evaluation", "የ AI ግምገማ ይመልከቱ")}
+              {t("View order tests", "የትዕዛዝ ሙከራዎችን ይመልከቱ")}
             </button>
           </div>
           <div>
@@ -995,14 +1052,14 @@ export default function Landing() {
               [
                 t("Where does my data go?", "መረጃዬ የት ይቀመጣል?"),
                 t(
-                  "Orders stay in this browser. When you approve live analysis, the reviewed chat or image goes through our server to Google Gemini. Samples run locally. Paste or upload manually. No messaging accounts are linked.",
-                  "ትዕዛዝ በአሳሽዎ ውስጥ ይቀመጣል። ሲፈቅዱ ብቻ ውይይት ወይም ምስል ወደ Google Gemini ይላካል።",
+                  "Your chat is processed in this browser. Your orders stay here until you clear them or export a copy. No messaging accounts are linked.",
+                  "ውይይቱ በአሳሽዎ ውስጥ ይተነተናል። ትዕዛዞች በዚህ አሳሽ ይቀመጣሉ። የመልዕክት መለያዎችዎ አይገናኙም።",
                 ),
               ],
               [
                 t("Who calculates the totals?", "ድምሩን ማን ያሰላል?"),
                 t(
-                  "Code adds quantities and prices in integer santim. Replay each change without another model request.",
+                  "NEGADÉ calculates prices in santim. You can replay each change and click a price to see who quoted it.",
                   "ስሌቱ በሳንቲም በፕሮግራም ይከናወናል።",
                 ),
               ],
@@ -1040,8 +1097,8 @@ export default function Landing() {
             </small>
             <button onClick={() => go("docs")}>
               {t(
-                "Privacy · AI methodology · Technical documentation",
-                "ግላዊነት · የAI አሰራር · ሰነዶች",
+                "Privacy · Order rules · Documentation",
+                "ግላዊነት · የትዕዛዝ አሰራር · ሰነዶች",
               )}
             </button>
             {git && <a href={git}>GitHub</a>}

@@ -1,3 +1,4 @@
+import { orderChecks } from "./review.mjs";
 import { localAnalysis } from "./local-analysis.mjs";
 import { examples } from "./examples.mjs";
 import { motionChecks } from "./motion.mjs";
@@ -5,7 +6,9 @@ import { interactions } from "./interactions.mjs";
 import { test } from "@playwright/test";
 import { layout } from "./layout.mjs";
 import { workflow } from "./workflow.mjs";
-test("shared locales, sample review and consent", async ({ page }) => {
+test("shared locales, sample review and browser-only processing", async ({
+  page,
+}) => {
   test.setTimeout(80000);
   await page.setViewportSize({ width: 1440, height: 940 });
   await localAnalysis(page, process.env.PREVIEW_URL || "http://localhost:3000");
@@ -28,4 +31,10 @@ test("interface interactions", async ({ page }) => {
 });
 test("pointer motion and preview", async ({ page }) => {
   await motionChecks(page, process.env.PREVIEW_URL || "http://localhost:3000");
+});
+
+test("seller review, corrections, language and theme changes keep the draft intact", async ({
+  page,
+}) => {
+  await orderChecks(page, process.env.PREVIEW_URL || "http://localhost:3000");
 });

@@ -44,7 +44,6 @@ export const App = createContext({
   toast: (msg: string) => {
     void msg;
   },
-  available: false,
 });
 import { describe } from "@/lib/labels";
 const original = (s: string) => s;
@@ -64,9 +63,7 @@ export function Brand() {
         <path fill="var(--bg)" d="M10 26V9H15L25 19V9H30V26H25L15 16V26Z" />
         <path fill="#659428" d="M7 32H17L7 39Z" />
       </svg>
-      <span>
-        NEGADÉ <b>AI</b>
-      </span>
+      <span>NEGADÉ</span>
     </button>
   );
 }
@@ -208,6 +205,14 @@ export function Picker({
     </label>
   );
 }
+// Never show intermediate currency values on an actual order.
+export function OrderTotal({ value }: { value: number }) {
+  return (
+    <span className="orderAmount" key={value}>
+      {money(value)}
+    </span>
+  );
+}
 export function Count({ value }: { value: number }) {
   const ref = useRef<HTMLSpanElement>(null),
     prev = useRef(value),
@@ -343,18 +348,4 @@ export function download(
   a.download = file;
   a.click();
   setTimeout(() => URL.revokeObjectURL(url), 5000);
-}
-export async function request(data: unknown) {
-  const res = await fetch("/api/analyse", {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify(data),
-    signal: AbortSignal.timeout(55000),
-  }).catch(() => null);
-  if (!res)
-    throw Error("Connection lost or timed out. Check your network and retry.");
-  const out = await res.json().catch(() => null);
-  if (!res.ok || !out)
-    throw Error(out?.error || "Server unavailable. Please retry.");
-  return out;
 }

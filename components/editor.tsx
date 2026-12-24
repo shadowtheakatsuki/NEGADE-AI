@@ -8,7 +8,6 @@ import {
   Undo2,
   ScanText,
   ClipboardPaste,
-  ImagePlus,
   Send,
   Play,
   MessageSquare,
@@ -36,16 +35,13 @@ import {
   money,
   replay,
   empty,
-  attach,
-  mask,
   parse,
 } from "@/lib/engine";
-import { manual, local, samples } from "@/lib/samples";
+import { manual, samples } from "@/lib/samples";
 import { rules } from "@/lib/rules";
 import { OrderPanel } from "./order";
 import { Invoice, Settings } from "./invoice";
-import { Upload } from "./upload";
-import { usePlayer, useApp, Count, Modal, request } from "./ui";
+import { usePlayer, useApp, OrderTotal, Modal } from "./ui";
 const icons = {
   ADD_ITEM: Plus,
   UPDATE_QUANTITY: Package,
@@ -101,7 +97,7 @@ export default function Editor({
   settings: Settings;
   pick: (n: number) => void;
 }) {
-  const { t, toast, available, label } = useApp(),
+  const { t, toast, label } = useApp(),
     n = o.steps.length,
     last = Math.max(0, n - 1);
   const { i, jump, controls, seek } = usePlayer(n, last);
@@ -115,10 +111,7 @@ export default function Editor({
     [edit, change] = useState(-1),
     [seller, role] = useState(false),
     [evidence, mark] = useState<{ source: number; value: string }>(),
-    [safe, privacy] = useState(true),
-    [busy, wait] = useState(false),
     [error, fail] = useState(""),
-    [file, upload] = useState<File>(),
     [width, resize] = useState(48),
     [compare, against] = useState(-1),
     [tour, guide] = useState(-1);
@@ -138,7 +131,10 @@ export default function Editor({
     t("History", "ታሪክ"),
   ];
   const tourText = [
-    t("Paste chats or upload screenshots here.", "ውይይት ወይም ምስል ያስገቡ።"),
+    t(
+      "Paste your chat here, one message per line.",
+      "ውይይቱን እዚህ ይለጥፉ። በየመስመሩ አንድ መልዕክት ያስገቡ።",
+    ),
     t("Each message rebuilds the order.", "እያንዳንዱ መልእክት ትዕዛዙን ይቀይራል።"),
     t("Scrub the timeline to revisit a change.", "የጊዜ መስመሩን ያንቀሳቅሱ።"),
     t("Select a value to see its exact source.", "ምንጩን ለማየት ዋጋውን ይንኩ።"),
@@ -186,7 +182,6 @@ export default function Editor({
     fail("");
     change(-1);
     if (cmd === "paste") paste("");
-    if (cmd === "upload") upload(undefined);
     open(cmd);
   }
   useEffect(() => {
@@ -229,20 +224,11 @@ export default function Editor({
         guide(-1);
       }
     }
-    function image(e: ClipboardEvent) {
-      const f = e.clipboardData?.files[0];
-      if (f && !dialog) {
-        launch("upload");
-        upload(f);
-      }
-    }
     window.addEventListener("command", command);
     window.addEventListener("keydown", keyboard);
-    window.addEventListener("paste", image);
     return () => {
       window.removeEventListener("command", command);
       window.removeEventListener("keydown", keyboard);
-      window.removeEventListener("paste", image);
     };
   });
   useEffect(() => {
@@ -258,13 +244,7 @@ export default function Editor({
     // Each step is triggered only once, even as the user scrubs.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [tour]);
-  const masked = o.steps
-    .filter((a) => a.role !== "Merchant")
-    .map(({ role, text, id }) => ({
-      role,
-      text: safe ? mask(text) : text,
-      id,
-    }));
+  const messages = o.steps.filter((a) => a.role !== "Merchant");
   const pending = o.steps.some((s) => s.origin === "pending"),
     final = hist[last] ?? empty();
   function roleName(name: string) {
@@ -281,41 +261,29 @@ export default function Editor({
     open("");
     mark(undefined);
   }
-  async function analyse() {
-    if (!available || busy) return;
-    wait(true);
-    fail("");
-    try {
-      const result = await request({ messages: masked });
-      apply({ ...o, steps: attach(o.steps, result) });
-      open("");
-      switchSide(1);
-      view(0);
-      toast("Gemini · " + result.model);
-    } catch (e) {
-      fail((e as Error).message);
-    } finally {
-      wait(false);
-    }
-  }
-  function add(rows: Step[], build = false) {
+  function add(rows: Step[]) {
     if (o.deducted) return;
     if (
       !rows.length ||
       rows.some((m) => !m.text || m.text.length > 1500) ||
-      rows.length + masked.length > 60
-    )
-      return fail("Use up to 60 non-empty lines, 1,500 characters per line.");
+      rows.length + messages.length > 60
+    ) {
+      const message = t(
+        "Use up to 60 non-empty messages, 1,500 characters each.",
+        "እስከ 60 መልዕክቶች ያስገቡ። እያንዳንዱ ከ1,500 ፊደላት አይብለጥ።",
+      );
+      fail(message);
+      toast(message);
+      return;
+    }
     const combined = [...o.steps, ...rows];
-    apply({ ...o, steps: build ? rules(combined) : combined });
+    const steps = rules(combined);
+    apply({ ...o, steps });
     paste("");
     type("");
     open("");
-    switchSide(build ? 1 : 0);
-    if (build) {
-      view(0);
-      toast(t("Draft ready · Check the order", "ረቂቁ ዝግጁ ነው · ትዕዛዙን ይከልሱ"));
-    }
+    switchSide(1);
+    view(0);
     return true;
   }
   function modify(at: number, replacement?: Step) {
@@ -327,7 +295,10 @@ export default function Editor({
     }
     if (
       !confirm(
-        "Changing the transcript resets its analysis and manual edits. You can undo. Continue?",
+        t(
+          "Rebuild the order from this chat? This will reset manual edits. You can undo this change.",
+          "ትዕዛዙ ከውይይቱ እንደገና ይዘጋጅ? በእጅ ያደረጓቸው ለውጦች ይነሳሉ። ወደ ቀድሞው መመለስ ይችላሉ።",
+        ),
       )
     )
       return;
@@ -340,7 +311,7 @@ export default function Editor({
           ? []
           : [{ ...m, origin: "pending" as const, actions: [] }],
     );
-    apply({ ...o, steps });
+    apply({ ...o, steps: rules(steps) });
     open("");
   }
   return (
@@ -369,18 +340,22 @@ export default function Editor({
         </div>
       </div>
       {tour < 0 && n > 0 && (
-        <div className="orderGuide">
+        <div className="orderGuide" key={o.steps.at(-1)?.id}>
           <div>
-            <b>
+            <b role="status">
               {i !== last
                 ? t("Viewing an earlier message", "የቀድሞ መልዕክት")
                 : r.state === "Cancelled"
                   ? t("Order cancelled", "ትዕዛዙ ተሰርዟል")
                   : pending
                     ? t("1 · Read the chat", "1 · ውይይቱን ያንብቡ")
-                    : tab === 1 && side
+                    : tab === 1 && side && !r.issues.length
                       ? t("3 · Download your invoice", "3 · ደረሰኙን ያውርዱ")
-                      : t("2 · Check the order", "2 · ትዕዛዙን ይከልሱ")}
+                      : r.issues.length
+                        ? t("2 · Needs review", "2 · ግምገማ ይፈልጋል") +
+                          " · " +
+                          r.issues.length
+                        : t("2 · Check the order", "2 · ትዕዛዙን ይከልሱ")}
             </b>
             <span>
               {i !== last
@@ -398,12 +373,12 @@ export default function Editor({
                         "Use the new messages to update your draft.",
                         "በአዲሶቹ መልዕክቶች ረቂቁን ያዘምኑ።",
                       )
-                    : tab === 1 && side
+                    : tab === 1 && side && !r.issues.length
                       ? t("Select PDF to save a copy.", "ቅጂ ለማስቀመጥ PDF ይጫኑ።")
                       : r.issues.length
                         ? t(
-                            "Answer the questions under Needs review.",
-                            "በግምገማ ክፍሉ ያሉትን ጥያቄዎች ይመልሱ።",
+                            "Select a highlighted message to check its source.",
+                            "ምንጩን ለማየት የደመቀውን መልዕክት ይምረጡ።",
                           )
                         : t(
                             "Check quantities and prices. Tap a price to see its message.",
@@ -510,15 +485,7 @@ export default function Editor({
         ref={root}
         style={{ gridTemplateColumns: width + "% 16px minmax(0,1fr)" }}
       >
-        <div
-          className={"panel conversation " + (side ? "hid" : "")}
-          onDragOver={(e) => e.preventDefault()}
-          onDrop={(e) => {
-            e.preventDefault();
-            launch("upload");
-            upload(e.dataTransfer.files[0]);
-          }}
-        >
+        <div className={"panel conversation " + (side ? "hid" : "")}>
           <div className="between panelHead">
             <b className="row">
               <MessageSquare size={17} />
@@ -669,13 +636,6 @@ export default function Editor({
                     const m = parse(
                       (seller ? "Seller: " : "Customer: ") + text,
                     )[0];
-                    if (o.sample !== undefined) {
-                      m.origin = "local";
-                      m.actions = local(
-                        m.text,
-                        hist[last].lines.map((l) => l.name),
-                      );
-                    }
                     add([m]);
                   }}
                 >
@@ -695,14 +655,10 @@ export default function Editor({
                   <ClipboardPaste />
                   {t("Paste", "ለጥፍ")}
                 </button>
-                <button onClick={() => launch("upload")}>
-                  <ImagePlus />
-                  {t("Upload", "ስቀል")}
-                </button>
                 <button
                   className="chip"
                   title="Ctrl+Enter"
-                  disabled={!masked.length}
+                  disabled={!messages.length}
                   onClick={() => launch("analyse")}
                 >
                   <ScanText />
@@ -768,6 +724,8 @@ export default function Editor({
               />
             ) : tab === 1 ? (
               <Invoice
+                historical={i !== last}
+                review={showOrder}
                 o={{ ...o, steps: o.steps.slice(0, i + 1) }}
                 c={settings}
               />
@@ -951,7 +909,11 @@ export default function Editor({
                 t("Price pending", "ዋጋ ይጠበቃል")
               ) : (
                 <>
-                  {inspecting ? money(moment.total) : <Count value={r.total} />}{" "}
+                  {inspecting ? (
+                    money(moment.total)
+                  ) : (
+                    <OrderTotal value={r.total} />
+                  )}{" "}
                   ETB
                 </>
               )}
@@ -986,33 +948,23 @@ export default function Editor({
       {dialog && (
         <Modal
           title={
-            dialog === "upload"
-              ? t("Screenshot", "የስክሪን ምስል")
-              : dialog === "paste"
-                ? edit >= 0
-                  ? t("Edit message", "መልዕክት አርም")
-                  : t("1 · Paste your chat", "1 · ውይይቱን ይለጥፉ")
-                : pending
-                  ? t("Analyse conversation", "ውይይቱን ተንትን")
-                  : t("Review your order", "ትዕዛዝዎን ይከልሱ")
+            dialog === "paste"
+              ? edit >= 0
+                ? t("Edit message", "መልዕክት አርም")
+                : t("1 · Paste your chat", "1 · ውይይቱን ይለጥፉ")
+              : pending
+                ? t("Analyse conversation", "ውይይቱን ተንትን")
+                : t("Review your order", "ትዕዛዝዎን ይከልሱ")
           }
           close={() => {
-            if (!busy) open("");
+            open("");
           }}
         >
-          {dialog === "upload" ? (
-            <Upload
-              initial={file}
-              review={(v) => {
-                paste(v);
-                open("paste");
-              }}
-            />
-          ) : dialog === "paste" ? (
+          {dialog === "paste" ? (
             <>
               <p>
                 {t(
-                  "Put each message on a new line. Start your replies with “Seller:”. Other lines are treated as customer messages.",
+                  "Paste one message per line. Start your own replies with “Seller:” or “ሻጭ:”. Only seller replies can set prices and fees.",
                   "በየመስመሩ አንድ መልእክት ይጻፉ። ሻጭ: ወይም ገዢ: ብለው ይጀምሩ።",
                 )}
               </p>
@@ -1073,8 +1025,12 @@ export default function Editor({
                   disabled={!bulk.trim() || o.deducted}
                   onClick={() => {
                     const rows = parse(bulk);
-                    if (edit < 0) add(rows, true);
-                    else if (rows.length === 1 && rows[0].text)
+                    if (edit < 0) add(rows);
+                    else if (
+                      rows.length === 1 &&
+                      rows[0].text &&
+                      rows[0].text.length <= 1500
+                    )
                       modify(edit, rows[0]);
                     else fail("Edit a single message.");
                   }}
@@ -1085,16 +1041,6 @@ export default function Editor({
                       : t("Create order", "ትዕዛዝ ፍጠር")
                     : t("Save changes", "ለውጥ አስቀምጥ")}
                 </button>
-                {available && edit < 0 && bulk.trim() && (
-                  <button
-                    className="chip"
-                    onClick={() => {
-                      if (add(parse(bulk))) launch("analyse");
-                    }}
-                  >
-                    {t("Review for Gemini", "ለGemini ይከልሱ")}
-                  </button>
-                )}
                 <button
                   className="link"
                   onClick={() => {
@@ -1116,14 +1062,12 @@ export default function Editor({
                       "ውይይቱን ይመልከቱ። ትንተናው በመሣሪያዎ ላይ ብቻ ይደረጋል። ግልጽ ያልሆኑ መልዕክቶች ለግምገማ ይቀርባሉ።",
                     )}
                   </p>
-                  {!available && (
-                    <pre>
-                      {o.steps
-                        .filter((m) => m.origin === "pending")
-                        .map((m) => roleName(m.role) + ": " + m.text)
-                        .join("\n")}
-                    </pre>
-                  )}
+                  <pre>
+                    {o.steps
+                      .filter((m) => m.origin === "pending")
+                      .map((m) => roleName(m.role) + ": " + m.text)
+                      .join("\n")}
+                  </pre>
                 </>
               ) : (
                 <section className="analysisSummary">
@@ -1131,10 +1075,8 @@ export default function Editor({
                     <ShieldCheck size={18} />
                     {o.sample !== undefined
                       ? t("Prepared sample", "የተዘጋጀ ምሳሌ")
-                      : o.steps.some((m) => m.origin === "gemini")
-                        ? t("Previous Gemini analysis", "የቀድሞ የGemini ትንተና")
-                        : t("Saved analysis", "የተቀመጠ ትንተና")}{" "}
-                    · {masked.length} {t("messages", "መልዕክቶች")}
+                      : t("Saved analysis", "የተቀመጠ ትንተና")}{" "}
+                    · {messages.length} {t("messages", "መልዕክቶች")}
                   </div>
                   {final.lines.map((l) => (
                     <div key={l.name} className="between">
@@ -1193,7 +1135,6 @@ export default function Editor({
               <div className="wrap">
                 {pending ? (
                   <button
-                    disabled={busy}
                     className="btn"
                     onClick={() => {
                       apply({ ...o, steps: rules(o.steps) });
@@ -1210,69 +1151,23 @@ export default function Editor({
                     {t("Analyse locally", "በመሣሪያዎ ተንትን")}
                   </button>
                 ) : (
-                  <button disabled={busy} className="btn" onClick={showOrder}>
+                  <button className="btn" onClick={showOrder}>
                     {t("View order", "ትዕዛዝ ይመልከቱ")}
                     <ArrowRight />
                   </button>
                 )}
                 {pending && (
-                  <button disabled={busy} onClick={showOrder}>
+                  <button onClick={showOrder}>
                     {t("Edit manually", "በእጅ አርም")}
                   </button>
                 )}
               </div>
-              {available ? (
-                <details
-                  className="geminiDetails"
-                  open={pending || busy || !!error}
-                >
-                  <summary>
-                    {t(
-                      "Review before sending to Gemini",
-                      "ወደ Gemini ከመላክዎ በፊት ይከልሱ",
-                    )}
-                  </summary>
-                  <label className="row">
-                    <input
-                      type="checkbox"
-                      checked={safe}
-                      disabled={busy}
-                      onChange={() => privacy(!safe)}
-                    />
-                    {t("Mask phone and account numbers", "ስልክና የሂሳብ ቁጥር ደብቅ")}
-                  </label>
-                  <pre>
-                    {masked
-                      .map((m) => roleName(m.role) + ": " + m.text)
-                      .join("\n")}
-                  </pre>
-                  <p>
-                    {t(
-                      "Sending shares this transcript with Google Gemini through our server. Check for sensitive details first. New results replace extracted events and keep manual edits.",
-                      "ሲልኩ ይህ ጽሑፍ በአገልጋያችን በኩል ለ Google Gemini ይጋራል። የግል መረጃ ያረጋግጡ። በእጅ የተደረጉ ማስተካከያዎች ይቀመጣሉ።",
-                    )}
-                  </p>
-                  <button
-                    className="btn"
-                    disabled={busy || !masked.length}
-                    onClick={analyse}
-                  >
-                    <Send />
-                    {busy
-                      ? t("Analysing…", "በመተንተን ላይ…")
-                      : error
-                        ? t("Retry", "እንደገና ሞክር")
-                        : t("Send to Gemini", "ወደ Gemini ላክ")}
-                  </button>
-                </details>
-              ) : (
-                <small>
-                  {t(
-                    "On this device · Nothing sent to Gemini. Live analysis needs a server key.",
-                    "በዚህ መሣሪያ ላይ · ወደ Gemini ምንም አልተላከም። የቀጥታ ትንተና የአገልጋይ ቁልፍ ይፈልጋል።",
-                  )}
-                </small>
-              )}
+              <small>
+                {t(
+                  "This chat stays in your browser.",
+                  "ውይይቱ በአሳሽዎ ውስጥ ብቻ ይቀመጣል።",
+                )}
+              </small>
             </>
           )}
           {error && (

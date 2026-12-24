@@ -403,7 +403,7 @@ export function Preferences({
   change: (s: Settings) => void;
   erase: () => void;
 }) {
-  const { t, toast, available } = useApp();
+  const { t, toast } = useApp();
   return (
     <div className="stack screen preferences">
       <h2>{t("Invoice settings", "የደረሰኝ ቅንብሮች")}</h2>
@@ -447,21 +447,12 @@ export function Preferences({
       </div>
       <section className="surface stack">
         <h3>{t("Conversation analysis", "የውይይት ትንተና")}</h3>
-        <b className="accent">
-          {available
-            ? t("Gemini configured", "Gemini ተዘጋጅቷል")
-            : t("Local mode", "በመሣሪያዎ ላይ")}
-        </b>
+        <b className="accent">{t("On this device", "በመሣሪያዎ ላይ")}</b>
         <p>
-          {available
-            ? t(
-                "Review the chat or image before sending it. Local analysis is always available for new messages.",
-                "ከመላክዎ በፊት ጽሑፉን ወይም ምስሉን ይከልሱ። አዳዲስ መልዕክቶችን በመሣሪያዎ ላይ መተንተንም ይችላሉ።",
-              )
-            : t(
-                "Basic text analysis and samples run on this device. To enable Gemini for complex chats and screenshots, the site owner sets GEMINI_API_KEY on the server and redeploys.",
-                "ቀላል ውይይቶችና ምሳሌዎች በመሣሪያዎ ላይ ይሰራሉ። ለተወሳሰቡ ውይይቶችና ምስሎች የገጹ ባለቤት GEMINI_API_KEY በአገልጋዩ ላይ አስገብቶ ገጹን እንደገና ማሰማራት ይችላል።",
-              )}
+          {t(
+            "Paste English, Amharic or mixed text. Label seller replies so NEGADÉ can match prices to products. Review any flagged message before sending the invoice.",
+            "ውይይቱን በአማርኛ፣ በእንግሊዝኛ ወይም በሁለቱም ይለጥፉ። ዋጋዎቹ ከምርቶቹ ጋር እንዲዛመዱ የሻጩን መልዕክቶች ለይተው ይጻፉ። ደረሰኙን ከመላክዎ በፊት ማስጠንቀቂያዎቹን ይከልሱ።",
+          )}
         </p>
       </section>
       <button
@@ -496,11 +487,11 @@ export function Help() {
             "እያንዳንዱን መልዕክት በተለየ መስመር ይለጥፉ። በገዢ: ወይም ሻጭ: ይጀምሩ። «ትዕዛዝ ፍጠር» ይምረጡ። ትዕዛዙን ይከልሱና «ደረሰኝ ይመልከቱ» ይጫኑ። ምንጩን ለማየት ብዛቱን ወይም ዋጋውን ይጫኑ።",
           )}
         </p>
-        <h3>02 · {t("AI & privacy", "AI እና ግላዊነት")}</h3>
+        <h3>02 · {t("Order privacy", "የትዕዛዝ ግላዊነት")}</h3>
         <p>
           {t(
-            "With your approval, the server sends the reviewed chat or image to Gemini. Check masked text and crop out private details. Screenshots stay in memory. Orders and settings are unencrypted in browser storage. Export JSON before clearing this browser. Samples are temporary.",
-            "ሲፈቅዱ የከለሱት ጽሑፍ ወይም ምስል ወደ Gemini ይላካል። የተደበቁ ቁጥሮችን ያረጋግጡ። የግል መረጃን ከምስሉ ይቁረጡ። ምስሎች ለጊዜው ብቻ ይቆያሉ። ትዕዛዞችና ቅንብሮች በአሳሹ ውስጥ ሳይመሰጠሩ ይቀመጣሉ። ከመሰረዝዎ በፊት JSON ያውርዱ። ምሳሌዎች ጊዜያዊ ናቸው።",
+            "Your chats, orders and settings stay in this browser. Anyone with access to this browser profile can read them. Export your records before clearing browser data. Sample orders are temporary.",
+            "ውይይቶች፣ ትዕዛዞችና ቅንብሮች በዚህ አሳሽ ላይ ይቀመጣሉ። አሳሹን የሚጠቀም ሰው ሊያነባቸው ይችላል። የአሳሹን ውሂብ ከመሰረዝዎ በፊት መዝገቦቹን ያውርዱ። ምሳሌዎች ጊዜያዊ ናቸው።",
           )}
         </p>
         <h3>03 · {t("Review & export", "ግምገማ እና ማውረድ")}</h3>
