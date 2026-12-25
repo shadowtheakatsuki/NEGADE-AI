@@ -88,6 +88,10 @@ Use one message per line. Label prices and fees with **Seller:** or **ሻጭ:**.
 
 Choose a product to resolve an unclear quantity or quoted unit price. Select a highlighted message to see its source. Edit a line or enter the correct product and amount manually when wording is unfamiliar. Dismiss a request only after confirming it needs no further action.
 
+## Optional reply suggestions
+
+In **Paste my chat**, enter the conversation and open **Suggest a reply with GPT**. A configured owner can select and redact one line, authorise a single request and review an editable question in English or Amharic. Creating orders, approving prices and verifying payment remain local. See [setup and cost limits](docs/gpt.md).
+
 ## Run locally
 
 From the folder containing package.json, run the following commands with Node.js and npm installed.

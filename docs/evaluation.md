@@ -59,3 +59,9 @@ The baseline was commit 70d7c80. The results below cover the updated local build
 The browser audit checked a minimum 4.5 to 1 text contrast ratio on the main action in both themes and on the light change receipt, review badge and invoice. This covers selected surfaces only. The same scenario verified the invoice text and a non-empty PDF download with a PDF signature. The browser recorded no transcript request, form POST or third-party HTTP request during that scenario. This does not constitute a full security audit. Mobile checks used simulated viewport sizes. Physical phones and independent translation review remain untested.
 
 No independent participant sessions were conducted in this review. There are no participant mistakes, feedback or measured time savings to report. Test counts overlap and should not be added together.
+
+## Follow-up verification for the theme switch and optional GPT helper
+
+All 178 unit tests and 10 Chromium browser scenarios passed on the updated local build, including the 56 layout combinations. The production build, ESLint, TypeScript and local API checks passed. The switch was exercised by keyboard from the home and workspace controls. The reveal was inspected at 390 and 1280 pixels. Reduced motion bypassed the reveal.
+
+The browser test intercepted the GPT endpoint and verified a redacted single line, consent, an unchanged draft and local order creation. Server tests used simulated provider and shared counter responses. An isolated local ledger allowed reservations 4,999 and 5,000 and refused 5,001. No paid model request, live Redis check or hosted deployment was performed. These checks do not establish model accuracy, account enforcement or actual billing.

@@ -24,7 +24,7 @@ For a harder test, start with a bag and a cap and ask for “just two”. The ap
 
 The prototype runs deterministic TypeScript rules in the browser. The order engine uses integer santim, keeps evidence for amounts and quantities, and rebuilds the order one message at a time. Similar spelling can trigger a review suggestion. It never authorises a financial change. Codex assisted development and testing.
 
-The eight example replays use prepared steps. Pasting new text uses the local parser. The app does not import screenshots, read Telegram or WhatsApp accounts, contact a language model or check bank transactions.
+The eight example replays use prepared steps. Pasting new text uses the local parser. The app does not import screenshots, read Telegram or WhatsApp accounts or check bank transactions. When configured, an optional GPT‑5 nano tool classifies a single message after explicit consent. NEGADÉ checks the quoted words against that message and suggests a question from a bilingual list. The model cannot change order or payment records.
 
 ## Evidence and limits
 

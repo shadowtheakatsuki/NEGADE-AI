@@ -54,3 +54,8 @@ test("keyboard correction, merchant edits, receipts, payments and exports", asyn
   test.setTimeout(90000);
   await auditChecks(page, process.env.PREVIEW_URL || "http://localhost:3000");
 });
+
+import { assist } from "./assist.mjs";
+test("theme origin, consent and isolated GPT suggestion", async ({ page }) => {
+  await assist(page, process.env.PREVIEW_URL || "http://localhost:3000");
+});

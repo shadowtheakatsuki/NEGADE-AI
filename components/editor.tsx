@@ -1,4 +1,5 @@
 "use client";
+import Clarifier from "./clarifier";
 import { useState, useEffect, useRef } from "react";
 import {
   Pencil,
@@ -1002,6 +1003,7 @@ export default function Editor({
                   "ገዢ: 2 ሸሚዝ እፈልጋለሁ\nሻጭ: 700 ብር\nገዢ: 3 አድርገው",
                 )}
               />
+              {bulk.trim() && edit < 0 && <Clarifier key={bulk} chat={bulk} />}
               {bulk.includes("[?]") && (
                 <b className="warn">
                   Check uncertain lines marked [?] and label the sender.

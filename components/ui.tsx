@@ -35,7 +35,9 @@ export const App = createContext({
   am: false,
   light: false,
   t: (en: string, am: string) => en || am,
-  toggle: () => {},
+  toggle: (_button?: HTMLButtonElement) => {
+    void _button;
+  },
   language: () => {},
   go: (page: string, sample?: number) => {
     void page;
@@ -81,7 +83,7 @@ export function Switches() {
         <span>{t("አማርኛ", "English")}</span>
       </button>
       <button
-        className="icon"
+        className="icon themeToggle"
         aria-label="Toggle theme"
         aria-pressed={light}
         title={
@@ -89,7 +91,7 @@ export function Switches() {
             ? t("Use dark mode", "ጨለማ ገጽታ")
             : t("Use light mode", "ብርሃን ገጽታ")
         }
-        onClick={toggle}
+        onClick={(event) => toggle(event.currentTarget)}
       >
         {light ? <Moon /> : <Sun />}
       </button>

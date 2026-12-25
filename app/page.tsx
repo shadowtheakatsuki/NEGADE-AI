@@ -39,7 +39,7 @@ export default function Home() {
       if (theme === "light" || theme === "dark") localStorage.light = String(b);
     } catch {}
   }
-  function prefer(a: boolean, b: boolean) {
+  function prefer(a: boolean, b: boolean, button?: HTMLButtonElement) {
     const root = document.documentElement;
     const effect = a !== am ? "language" : "theme";
     const update = () => {
@@ -61,11 +61,35 @@ export default function Home() {
       return;
     }
     if (root.dataset.switching) return;
+    if (effect === "theme") {
+      // The command menu can also switch themes. Use the visible switch then.
+      const source =
+        button ??
+        Array.from(
+          document.querySelectorAll<HTMLButtonElement>(".themeToggle"),
+        ).find((el) => el.getClientRects().length);
+      const rect = source?.getBoundingClientRect();
+      const x = rect ? rect.left + rect.width / 2 : innerWidth / 2;
+      const y = rect ? rect.top + rect.height / 2 : innerHeight / 2;
+      const radius =
+        Math.ceil(
+          Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y)),
+        ) + 2;
+      root.style.setProperty("--reveal-origin", x + "px " + y + "px");
+      root.style.setProperty("--reveal-radius", radius + "px");
+      root.style.setProperty(
+        "--reveal-time",
+        Math.min(570, 340 + radius * 0.14) + "ms",
+      );
+    }
     root.dataset.switching = effect;
     const transition = document.startViewTransition(update);
-    void transition.finished.finally(() => {
+    const clear = () => {
       delete root.dataset.switching;
-    });
+      for (const name of ["origin", "radius", "time"])
+        root.style.removeProperty("--reveal-" + name);
+    };
+    void transition.finished.then(clear, clear);
   }
   useEffect(() => {
     sync();
@@ -117,7 +141,7 @@ export default function Home() {
           go,
           toast,
           language: () => prefer(!am, light),
-          toggle: () => prefer(am, !light),
+          toggle: (button) => prefer(am, !light, button),
         }}
       >
         {page === "home" ? <Landing /> : <Desk page={page} sample={sample} />}
