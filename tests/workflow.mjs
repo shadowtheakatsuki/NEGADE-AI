@@ -95,9 +95,9 @@ export async function workflow(p, url, store = "test-results") {
   await click("CSV");
   await (await csv).saveAs(store + "/orders.csv");
   await nav(5);
-  await click("Run all 30");
-  await p.getByText(/^30 \/ 30/).waitFor();
-  assert.equal(await p.locator(".case .accent").count(), 30);
+  await click("Run all 40");
+  await p.getByText(/^40 \/ 40/).waitFor();
+  assert.equal(await p.locator(".case .accent").count(), 40);
   await nav(0);
   await click("Cancel order");
   await heading("Cancelled");

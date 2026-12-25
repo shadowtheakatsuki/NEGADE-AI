@@ -5,6 +5,7 @@ import "@fontsource-variable/noto-sans-ethiopic";
 import "./style.css";
 import "./interaction.css";
 import "./examples.css";
+import "./check.css";
 export const metadata = {
   title: "NEGADÉ · ነጋዴ — Chat orders and invoices",
   description:

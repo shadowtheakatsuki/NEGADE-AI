@@ -1,4 +1,5 @@
 "use client";
+import { estimate, latestChange } from "@/lib/impact";
 import { useState } from "react";
 import { motion, AnimatePresence } from "motion/react";
 import {
@@ -56,6 +57,7 @@ function Field({
   );
 }
 export function OrderPanel({
+  history,
   r,
   o,
   commit,
@@ -63,6 +65,7 @@ export function OrderPanel({
   rename,
   locked,
 }: {
+  history: RecordState[];
   r: RecordState;
   o: Order;
   commit: (label: string, ...a: Action[]) => void;
@@ -76,6 +79,8 @@ export function OrderPanel({
     [custom, choose] = useState(""),
     [target, item] = useState(""),
     [qty, q] = useState("1");
+  const preview = r.lines.some((l) => l.proposed) ? estimate(r) : null;
+  const change = latestChange(history);
   const stopped = locked || r.state === "Cancelled";
   function bad() {
     toast(t("Check the name, price or quantity.", "ስም፣ ዋጋ ወይም ብዛት ያረጋግጡ።"));
@@ -144,7 +149,8 @@ export function OrderPanel({
       <div className="between">
         <b className="mono">#{o.id}</b>
         <strong className="mono accent">
-          <OrderTotal value={r.total} /> ETB
+          {preview !== null && <small>{t("Estimate", "ግምት")} </small>}
+          <OrderTotal value={preview ?? r.total} /> ETB
         </strong>
         <span className="status">
           {t(
@@ -171,6 +177,33 @@ export function OrderPanel({
           change={rename}
         />
       </label>
+      {change && (
+        <button
+          className="deltaReceipt"
+          onClick={() => inspect(change.source, change.item)}
+        >
+          <span>
+            <small>
+              {change.estimate
+                ? t("Estimated change", "የግምት ለውጥ")
+                : t("Order change", "የትዕዛዝ ለውጥ")}{" "}
+              · #{change.source + 1}
+            </small>
+            <b>
+              {change.item} · {change.from} → {change.to}
+            </b>
+          </span>
+          <span>
+            <small>
+              {money(change.before)} → {money(change.after)}
+            </small>
+            <b>
+              {change.delta > 0 ? "+" : ""}
+              {money(change.delta)} ETB
+            </b>
+          </span>
+        </button>
+      )}
       {r.issues.length > 0 && (
         <div className="review stack">
           <b className="row">
@@ -181,11 +214,79 @@ export function OrderPanel({
             <div key={a.id}>
               <button onClick={() => inspect(a.source, a.note)}>
                 #{a.source + 1} ·{" "}
-                {a.qty
+                {a.qty && a.note !== "Possible quantity correction"
                   ? t(a.note, "ብዛቱ ወደ " + a.qty + " የሚቀየረው የትኛው ምርት ነው?")
                   : label(a.note)}
                 {a.unitPrice ? " · " + money(a.unitPrice) + " ETB" : ""}
               </button>
+              {a.proposalFor && a.unitPrice && !stopped && (
+                <div className="stack">
+                  <small>
+                    {t(
+                      "Customer quote. Confirm the price or enter your own below.",
+                      "የደንበኛው የዋጋ ጥቆማ። ዋጋውን ያረጋግጡ ወይም የራስዎን ያስገቡ።",
+                    )}
+                  </small>
+                  <button
+                    className="chip"
+                    onClick={() =>
+                      commit(
+                        a.proposalFor +
+                          " · " +
+                          money(a.unitPrice!) +
+                          " ETB · #" +
+                          (a.source + 1),
+                        {
+                          type: "SET_UNIT_PRICE",
+                          item: a.proposalFor,
+                          amount: a.unitPrice,
+                        },
+                      )
+                    }
+                  >
+                    {t("Approve price", "ዋጋውን ያጽድቁ")} · {a.proposalFor} ·{" "}
+                    {money(a.unitPrice)} ETB
+                  </button>
+                </div>
+              )}
+              {a.qty && !stopped && r.lines.length > 0 && (
+                <div className="clarifyReply">
+                  <small>
+                    {t("Ask before changing the order", "ትዕዛዙን ከመቀየር በፊት ይጠይቁ")}
+                  </small>
+                  <p>
+                    {t(
+                      "Which product should I set to " + a.qty + "?",
+                      "የትኛውን ምርት ብዛት ወደ " + a.qty + " ልቀይር?",
+                    )}{" "}
+                    {r.lines.map((l) => l.name + " × " + l.qty).join(" · ")}
+                  </p>
+                  <button
+                    className="link"
+                    onClick={async (e) => {
+                      const reply =
+                        e.currentTarget.parentElement?.querySelector(
+                          "p",
+                        )?.textContent;
+                      if (!reply) return;
+                      try {
+                        await navigator.clipboard.writeText(reply);
+                        toast(t("Copied", "ተቀድቷል"));
+                      } catch {
+                        toast(
+                          t(
+                            "Select and copy the question above.",
+                            "ጥያቄውን መርጠው ይቅዱ።",
+                          ),
+                        );
+                      }
+                    }}
+                  >
+                    <Copy size={14} />
+                    {t("Copy question", "ጥያቄውን ቅዳ")}
+                  </button>
+                </div>
+              )}
               {!stopped && !a.id.startsWith("auto-") && (
                 <div className="wrap">
                   {a.unitPrice &&
@@ -431,7 +532,7 @@ export function OrderPanel({
       <div className="totals stack">
         <div className="between">
           {t("Subtotal", "ንዑስ ድምር")}
-          <b>{money(r.subtotal)}</b>
+          <b>{r.lines.some((l) => !l.price) ? "—" : money(r.subtotal)}</b>
         </div>
         <div className="between">
           <button
@@ -495,9 +596,11 @@ export function OrderPanel({
           />
         </div>
         <div className="between total">
-          {t("Total", "ጠቅላላ")}
+          {preview !== null
+            ? t("Estimated total", "የተገመተ ድምር")
+            : t("Total", "ጠቅላላ")}
           <b className="mono">
-            <OrderTotal value={r.total} /> ETB
+            <OrderTotal value={preview ?? r.total} /> ETB
           </b>
         </div>
         <div className="between">
@@ -518,15 +621,21 @@ export function OrderPanel({
               {t("Unverified claim", "ያልተረጋገጠ")} <b>{money(r.claimed)}</b>
             </button>
             {t("Balance if verified", "ከተረጋገጠ ቀሪ")} ·{" "}
-            {money(Math.max(0, r.due - r.claimed))} ETB
+            {r.lines.some((l) => !l.price)
+              ? "—"
+              : money(Math.max(0, r.due - r.claimed)) + " ETB"}
           </div>
         )}
         <div className="between">
           {t("Balance due", "ቀሪ ክፍያ")}
-          <b>{money(r.due)} ETB</b>
+          <b>
+            {r.lines.some((l) => !l.price)
+              ? t("Pending", "በመጠባበቅ ላይ")
+              : money(r.due) + " ETB"}
+          </b>
         </div>
       </div>
-      {!stopped && r.due > 0 && (
+      {!stopped && !r.lines.some((l) => !l.price) && r.due > 0 && (
         <div className="row">
           <input
             placeholder={r.claimed ? String(r.claimed / 100) : "ETB"}

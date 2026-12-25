@@ -67,9 +67,9 @@ export async function interactions(p, url) {
   await nav(5);
   await p.locator(".case button").first().click();
   await p.locator(".case .accent").first().waitFor();
-  await click("Run all 30");
-  await p.getByText(/30 \/ 30 matched/).waitFor();
-  assert.equal(await p.locator(".case .accent").count(), 30);
+  await click("Run all 40");
+  await p.getByText(/40 \/ 40 matched/).waitFor();
+  assert.equal(await p.locator(".case .accent").count(), 40);
   await nav(0);
   await click("Try demo");
   await p.locator("dialog button").filter({ hasText: "Clothing" }).click();

@@ -1,5 +1,7 @@
 // Translate derived interface strings only. Keep order IDs, names and source text intact.
 const amharic: Record<string, string> = {
+  "Confirm customer price": "ደንበኛው የጠቀሰውን ዋጋ ያረጋግጡ",
+  "Possible quantity correction": "የብዛት ለውጥ ሊሆን ይችላል",
   Draft: "ረቂቅ",
   Confirmed: "የተረጋገጠ",
   Fulfilled: "የተጠናቀቀ",
@@ -46,6 +48,8 @@ const amharic: Record<string, string> = {
   Mixed: "ድብልቅ",
   Corrections: "ማስተካከያዎች",
   "Pricing & payment": "ዋጋና ክፍያ",
+  "Quantity changes": "የብዛት ለውጦች",
+  "Safety checks": "የጥንቃቄ ፍተሻዎች",
   Ambiguity: "ግልጽ ያልሆነ",
   "add item": "ምርት ጨምር",
   "change variant": "ዓይነት ቀይር",

@@ -6,6 +6,8 @@ export const categories = [
   "Corrections",
   "Pricing & payment",
   "Ambiguity",
+  "Quantity changes",
+  "Safety checks",
 ];
 type Line = [string, number, number | null];
 export type Case = {
@@ -30,6 +32,7 @@ function fixture(
       fee: 0,
       discount: 0,
       claimed: 0,
+      paid: 0,
       cancelled: false,
       clarify: false,
       method: "Unspecified",
@@ -44,6 +47,7 @@ export function shape(r: RecordState) {
     fee: r.fee,
     discount: r.discount,
     claimed: r.claimed,
+    paid: r.paid,
     cancelled: r.status === "Cancelled",
     clarify: r.issues.some((a) => !a.id.startsWith("auto-")),
     method: r.method,
@@ -268,6 +272,58 @@ export const dataset: Case[] = [
   fixture("The red one please", [[ask]], [], 0, { clarify: true }),
   fixture("2 or 3 cakes, still deciding", [[ask]], [], 0, { clarify: true }),
   fixture("አንዱን ሰርዝልኝ", [[ask]], [], 0, { clarify: true }),
+  ...["ሁለት ብቻ", "፪ ብቻ።", "hulet bicha", "2 only", "ሁለት ብቻ አድርገው"].map(
+    (correction) =>
+      fixture(
+        "Three bags, please.\nSeller: 800 birr each.\n" + correction,
+        [[add("Bag", 3)], [price("Bag", 80000)], [qty("Bag", 2)]],
+        [["Bag", 2, 80000]],
+        160000,
+      ),
+  ),
+  fixture(
+    "3 bags and a cap\nሁለት ብቻ",
+    [[add("Bag", 3), add("Cap", 1)], [ask]],
+    [
+      ["Bag", 3, null],
+      ["Cap", 1, null],
+    ],
+    0,
+    { clarify: true },
+  ),
+  fixture(
+    "3 bags\nSeller: 800 each\n2 onli",
+    [[add("Bag", 3)], [price("Bag", 80000)], [ask]],
+    [["Bag", 3, 80000]],
+    240000,
+    { clarify: true },
+  ),
+  fixture(
+    "3 bags\nSeller: 800 each\nሁለት ብቻ?",
+    [[add("Bag", 3)], [price("Bag", 80000)], [ask]],
+    [["Bag", 3, 80000]],
+    240000,
+    { clarify: true },
+  ),
+  fixture(
+    "3 bags\nSeller: 800 each\nሁለት ብቻ\nI paid 1600",
+    [[add("Bag", 3)], [price("Bag", 80000)], [qty("Bag", 2)], [claim(160000)]],
+    [["Bag", 2, 80000]],
+    160000,
+    { claimed: 160000 },
+  ),
+  fixture(
+    "2 shirts\nSeller: 650 each\nI paid 1300\nI paid 1300",
+    [
+      [add("Shirt", 2)],
+      [price("Shirt", 65000)],
+      [claim(130000)],
+      [claim(130000)],
+    ],
+    [["Shirt", 2, 65000]],
+    130000,
+    { claimed: 130000, clarify: true },
+  ),
 ].map((c, i) => ({ ...c, group: categories[Math.floor(i / 5)] }));
 export function score(
   actual: ReturnType<typeof shape>,
@@ -292,5 +348,6 @@ export function score(
       (actual.cancelled
         ? 0
         : Math.max(0, subtotal - actual.discount) + actual.fee),
+    actual.claimed === expected.claimed && actual.paid === expected.paid,
   ];
 }

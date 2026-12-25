@@ -1,3 +1,4 @@
+import { pitchChecks } from "./pitch.mjs";
 import { orderChecks } from "./review.mjs";
 import { localAnalysis } from "./local-analysis.mjs";
 import { examples } from "./examples.mjs";
@@ -37,4 +38,11 @@ test("seller review, corrections, language and theme changes keep the draft inta
   page,
 }) => {
   await orderChecks(page, process.env.PREVIEW_URL || "http://localhost:3000");
+});
+
+test("pitch, proposed price, manual approval and two timed tasks", async ({
+  page,
+}) => {
+  test.setTimeout(80000);
+  await pitchChecks(page, process.env.PREVIEW_URL || "http://localhost:3000");
 });

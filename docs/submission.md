@@ -1,3 +1,5 @@
+**Historical draft.** This describes an earlier prototype. The current version processes pasted text with local rules. See the [current walkthrough](../README.md) and [evaluation guide](evaluation.md) for what to demonstrate.
+
 # NEGADÉ AI · ነጋዴ
 
 **AIGen Hackathon 2026 · Local Business & Commerce · Ethiopia**

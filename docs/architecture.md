@@ -7,3 +7,9 @@ The [parser](../lib/rules.ts) reads new messages against the products already pr
 The [order engine](../lib/engine.ts) replays actions in sequence and records a source for each quantity and price. It calculates amounts in integer santim. A colour split carries over the previous unit price. A pickup request clears delivery fees. A cancelled order has no balance due. Reported payments become confirmed only through an explicit merchant verification.
 
 The [invoice panel](../components/invoice.tsx) limits sharing to the latest uncancelled order with products and no unresolved issues. The interface supports reduced motion, two languages and two colour themes.
+
+## Corrections and estimates
+
+The browser normalises number words, selected transliterations and Ethiopic numerals. A quantity followed by “ብቻ” can target a single product. A named correction uses product matching. An ambiguous reference requests a choice and offers a question the merchant can copy. A one-character spelling difference from a supported quantity modifier can prompt review. Similarity alone cannot modify an order.
+
+An explicit customer unit quote is stored separately from the seller price, along with its message reference. The estimate uses it only for previews. Accepted prices, payments, stock and invoices use the order engine. A new seller price or manual approval supersedes the proposal. The before-and-after comparison uses adjacent order snapshots and shows the message responsible for the change. It is a change in the order amount, not a measured financial saving.

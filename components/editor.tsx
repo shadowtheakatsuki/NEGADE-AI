@@ -715,6 +715,7 @@ export default function Editor({
           <div className="recordBody" key={tab}>
             {tab === 0 ? (
               <OrderPanel
+                history={hist.slice(0, i + 1)}
                 o={o}
                 r={r}
                 commit={commit}
@@ -743,7 +744,7 @@ export default function Editor({
                       inspect(a.source, a.note);
                     }}
                   >
-                    {a.note}
+                    {label(a.note)}
                   </button>
                 ))}
                 <p>

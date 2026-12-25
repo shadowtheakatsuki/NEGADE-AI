@@ -1,7 +1,8 @@
 "use client";
 import { useState } from "react";
 import { Play, Download, FlaskConical } from "lucide-react";
-import { dataset, shape, score } from "@/lib/dataset";
+import Trial from "./trial";
+import { categories, dataset, shape, score } from "@/lib/dataset";
 import { parse, current, Step } from "@/lib/engine";
 import { rules } from "@/lib/rules";
 import { useApp, download } from "./ui";
@@ -19,9 +20,9 @@ export default function Lab() {
     [batch, pick] = useState<number[]>([]),
     [results, save] = useState<Result[]>([]),
     [busy, wait] = useState(-1);
-  const stats = results
-    .filter((r) => r.actual)
-    .map((r) => score(r.actual!, dataset[r.index].expected));
+  const stats = results.map((r) =>
+    r.actual ? score(r.actual, dataset[r.index].expected) : [],
+  );
   async function run(ids: number[]) {
     const list = [...results];
     for (const i of ids) {
@@ -33,7 +34,7 @@ export default function Lab() {
       const result: Result = {
         index: i,
         elapsed: 0,
-        model: "NEGADÉ",
+        model: "NEGADÉ · local rules",
         date: new Date().toISOString(),
       };
       try {
@@ -60,10 +61,11 @@ export default function Lab() {
       <h2>{t("How well does NEGADÉ understand?", "ነጋዴ ምን ያህል ይረዳል?")}</h2>
       <p>
         {t(
-          "Run 30 example chats through the same order tools used in the workspace. Each result is compared with an expected order. These checks cover the examples below.",
-          "30 የውይይት ምሳሌዎችን በስራ ቦታው ላይ በሚጠቀሙት መሣሪያ ይፈትሹ። ውጤቱ ከሚጠበቀው ትዕዛዝ ጋር ይነጻጸራል።",
+          "Test the same local rules used in the workspace against 40 written examples. Scores apply only to these examples. Try a timed task to compare your own results.",
+          "40 የውይይት ምሳሌዎችን በስራ ቦታው ላይ በሚጠቀሙት መሣሪያ ይፈትሹ። ውጤቱ ከሚጠበቀው ትዕዛዝ ጋር ይነጻጸራል።",
         )}
       </p>
+      <Trial />
       <div className="between wrap">
         <b>
           {results.length
@@ -88,7 +90,7 @@ export default function Lab() {
               ? t("Running #", "በመፈተሽ ላይ #") + (busy + 1)
               : batch.length
                 ? t("Run selected", "የተመረጡትን ፈትሽ")
-                : t("Run all 30", "30ዎቹን ፈትሽ")}
+                : t("Run all " + dataset.length, dataset.length + "ዎቹን ፈትሽ")}
           </button>
           <button
             disabled={!results.length}
@@ -120,6 +122,7 @@ export default function Lab() {
           t("Order cancellation", "ስረዛ"),
           t("Clarification", "ማብራሪያ"),
           t("Calculation", "ስሌት"),
+          t("Payment status", "የክፍያ ሁኔታ"),
         ].map((s, i) => {
           const pct = stats.length
             ? Math.round(
@@ -135,10 +138,31 @@ export default function Lab() {
           );
         })}
       </div>
+      <div className="coverage">
+        {categories.map((group) => {
+          const cases = dataset.flatMap((data, i) =>
+            data.group === group ? [i] : [],
+          );
+          const checked = results.filter((r) => cases.includes(r.index));
+          const matched = checked.filter(
+            (r) => r.actual && score(r.actual, dataset[r.index].expected)[0],
+          ).length;
+          return (
+            <button key={group} disabled={busy >= 0} onClick={() => run(cases)}>
+              <span>{label(group)}</span>
+              <b>
+                {checked.length
+                  ? matched + " / " + checked.length
+                  : t("Run", "ፈትሽ") + " " + cases.length}
+              </b>
+            </button>
+          );
+        })}
+      </div>
       <small>
         {t(
-          "Exact, case-sensitive line order · amounts in santim · detection includes true negatives · failed calls excluded from accuracy.",
-          "የምርት ቅደም ተከተልና የፊደል መጠን ይነጻጸራሉ። ዋጋ በሳንቲም ነው። ያልተሳኩ ጥሪዎች በትክክለኛነት መለኪያው ውስጥ አይካተቱም።",
+          "Exact, case-sensitive line order · amounts in santim · detection includes true negatives · errors count as mismatches. Select a group to run its checks.",
+          "የምርት ቅደም ተከተልና የፊደል መጠን ይነጻጸራሉ። ዋጋ በሳንቲም ነው። ስህተቶች እንዳልተዛመዱ ይቆጠራሉ። ለመፈተሽ ቡድን ይምረጡ።",
         )}
       </small>
       {dataset.map((x, i) => {

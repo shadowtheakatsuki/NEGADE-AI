@@ -67,6 +67,19 @@ Customer: 1000 ብር ልኬያለሁ
 ```
 
 
+## Try the 800 birr correction
+
+Paste these two messages into a new order.
+
+~~~text
+Three bags at 800 birr each, please.
+ሁለት ብቻ
+~~~
+
+The estimate changes from 2,400 to 1,600 birr. Select the change to see its source. Because the customer supplied the price, the merchant must approve it or enter a price before sharing an invoice. A seller can also add a separate message such as “Seller: 800 birr each”. A payment claim still requires separate verification.
+
+Open **Order tests** to run written checks by category or compare two timed sample tasks. [Trial instructions](docs/evaluation.md) explain what the results can support.
+
 ## Working with real messages
 
 Use one message per line. Label prices and fees with **Seller:** or **ሻጭ:**. Unlabelled lines count as customer messages. For two or more products, specify the price per product. Use **Seller: 250 per bag, 40 per pen**. A bare seller quote for one product is treated as a unit price. Check the interpretation before sharing a bill.
@@ -87,7 +100,7 @@ Open [localhost:3000](http://localhost:3000). No provider accounts or keys are r
 ## How it works
 
 - [Order processing](docs/architecture.md) covers message parsing, corrections, evidence and invoice totals.
-- [Testing](docs/evaluation.md) explains what the 30 example conversations measure.
+- [Testing](docs/evaluation.md) explains what the 40 example conversations measure.
 - [Storage](docs/privacy.md) and [limitations](docs/limitations.md) cover device access, backups and review.
 - [Watch the 30-second walkthrough](public/negade-demo-v2.mp4).
 

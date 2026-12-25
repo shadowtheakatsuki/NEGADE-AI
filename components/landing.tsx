@@ -32,6 +32,7 @@ import {
   TextSearch,
   WalletCards,
 } from "lucide-react";
+import QuickCheck from "./quick-check";
 import { HeroSurface, FeatureGrid } from "./motion";
 import { motion, AnimatePresence } from "motion/react";
 import {
@@ -994,6 +995,9 @@ export default function Landing() {
             </div>
             <div className="demoLinks">
               <VideoDemo />
+              <a className="link" href="#check">
+                {t("Try the 800 birr correction", "የ800 ብር እርማት ይሞክሩ")}
+              </a>
               <small className="row">
                 <Check size={15} />
                 {t("No account needed", "መለያ አያስፈልግም")}
@@ -1019,6 +1023,7 @@ export default function Landing() {
         </b>
       </div>
       <div className="containerX">
+        <QuickCheck />
         <Showcase />
         <Playground />
         <section id="faq" className="block split">

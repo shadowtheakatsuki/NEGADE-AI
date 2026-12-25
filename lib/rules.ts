@@ -14,6 +14,20 @@ for (const words of [
   "፩ ፪ ፫ ፬ ፭ ፮ ፯ ፰ ፱ ፲",
 ])
   words.split(" ").forEach((word, i) => numbers.set(word, i + 1));
+const romanQty = new Map([
+  ["andd", 1],
+  ["hulet", 2],
+  ["hulete", 2],
+  ["sost", 3],
+  ["arat", 4],
+  ["amist", 5],
+  ["amst", 5],
+  ["sidist", 6],
+  ["sebat", 7],
+  ["simint", 8],
+  ["zetegn", 9],
+  ["asir", 10],
+]);
 numbers.set("ሶስት", 3);
 numbers.set("አሥር", 10);
 const colors = new Map([
@@ -193,6 +207,14 @@ function quote(s: string, lines: Line[]): Action {
     return ask("Check product and unit price");
   return { type: "SET_UNIT_PRICE", item: line?.name, amount };
 }
+// One insertion, deletion or substitution is a hint, never a command.
+function closeWord(word: string, match: string) {
+  if (Math.abs(word.length - match.length) > 1 || word === match) return false;
+  const [a, b] = word.length > match.length ? [word, match] : [match, word];
+  let i = 0;
+  while (i < b.length && a[i] === b[i]) i++;
+  return a.slice(i + 1) === b.slice(i + Number(a.length === b.length));
+}
 function instruction(raw: string, lines: Line[], seller: boolean): Action[] {
   const correct = /^(?:actually|instead|just|only) | instead$/.test(raw);
   const s = raw
@@ -253,6 +275,9 @@ function instruction(raw: string, lines: Line[], seller: boolean): Action[] {
       /^(?:i (?:need|want|would like)|i'd like|can i (?:get|have)|could i (?:get|have)|please send(?: me)?|send me|just|only) /,
       "",
     )
+    .replace(/^([a-z]+) (?:bicha|ብቻ)$/, (text, word: string) =>
+      romanQty.has(word) ? romanQty.get(word) + " bicha" : text,
+    )
     .replace(/\ba dozen\b|\bdozen\b/g, "12")
     .replace(/^(?:an?|አንዱን|አንዷን) /, "1 ")
     .replace(/^(?:አንዱን|አንዷን)$/, "1")
@@ -260,6 +285,41 @@ function instruction(raw: string, lines: Line[], seller: boolean): Action[] {
     .split(" ")
     .map((w) => numbers.get(w) ?? w)
     .join(" ");
+  // Keep the customer's proposed unit price separate from accepted amounts.
+  const offer =
+    t.match(
+      /^(\d{1,4} .+?) (?:at|@) (?:(?:etb|birr) )?(\d{1,8}(?:\.\d{1,2})?)\s*(?:birr|etb|ብር)? *(?:each|per item)$/,
+    ) ?? t.match(/^(\d{1,4} .+?) (?:አንዱ|እያንዳንዱ) (\d{1,8}(?:\.\d{1,2})?) ?ብር$/);
+  if (offer) {
+    const item = add(offer[1], lines, correct);
+    const amount = minor(offer[2]);
+    if (item.type !== "ADD_ITEM" || !amount || amount > 1e9)
+      return [ask("Check product and unit price")];
+    return [{ ...item, amount }];
+  }
+  const only = t
+    .replace(/(\d)(ብቻ)/g, "$1 $2")
+    .match(
+      /^(\d{1,4})(?: (.+?))? (?:ብቻ|only|bicha)(?: አድርገው| አድርግልኝ| አድርጊልኝ| ይሁን)?$/,
+    );
+  if (only) {
+    const target = only[2] ?? "";
+    if (/ብር|\b(?:birr|etb|delivery|total|discount)\b/.test(target))
+      return [ask("Check product and unit price")];
+    if (target && !lines.length)
+      return [add(only[1] + " " + target, lines, false)];
+    return [change(find(lines, target), +only[1])];
+  }
+  if (t.includes("ብቻ") || t.includes("bicha")) return [ask()];
+  const maybe = t.match(/^(\d{1,4}) (\p{L}{2,8})$/u);
+  if (
+    maybe &&
+    +maybe[1] > 0 &&
+    lines.length &&
+    ["ብቻ", "only", "bicha"].some((word) => closeWord(maybe[2], word))
+  ) {
+    return [ask("Possible quantity correction", +maybe[1])];
+  }
   const rm =
     t.match(/^(?:cancel|remove|drop) (.+)$/) ??
     t.match(/^(.+) (?:ሰርዝ(?:ልኝ)?|ቀንስ(?:ልኝ)?)$/);
@@ -329,6 +389,8 @@ function interpret(m: Step, lines: Line[]): Action[] {
   if (m.role === "Unknown") return [ask("Identify the sender")];
   const text = norm(
     m.text
+      .replace(/^[“"](.+)[”"]$/u, "$1")
+      .replace(/፡(?!፡)/g, " ")
       .replace(/[’‘]/g, "'")
       .replace(/(\d),(?=\d{3}\b)/g, "$1")
       .replace(/[,፣]\s*(?=(?:size|ቁጥር) )/gi, " ")

@@ -67,6 +67,7 @@ export type Line = {
   name: string;
   qty: number;
   price: number | null;
+  proposed?: { amount: number; source: number };
   refs: { name: number; qty: number; price: number };
 };
 export type Issue = {
@@ -75,6 +76,7 @@ export type Issue = {
   note: string;
   qty?: number;
   unitPrice?: number;
+  proposalFor?: string;
 };
 export const money = (n: number) =>
   (n / 100).toLocaleString("en-US", {
@@ -241,12 +243,17 @@ export function replay(
               break;
             }
             const price = manual || s.role === "Seller" ? n : undefined;
-            if (n !== undefined && price === undefined)
+            const proposed =
+              s.origin === "local" && s.role === "Customer" && n && n > 0
+                ? { amount: n, source: i }
+                : undefined;
+            if (n !== undefined && price === undefined && !proposed)
               flag("Review proposed price · " + money(n) + " ETB");
             r.lines.push({
               name: item,
               qty: q,
               price: price ?? null,
+              ...(proposed ? { proposed } : {}),
               refs: { name: i, qty: i, price: price === undefined ? -1 : i },
             });
             say("Added " + q + " × " + item);
@@ -304,6 +311,7 @@ export function replay(
               break;
             }
             line.price = n;
+            delete line.proposed;
             line.refs.price = i;
             say(item + " · " + money(n) + " ETB each");
             break;
@@ -362,8 +370,17 @@ export function replay(
     const review = (note: string, source: number) =>
       snapshot.issues.push({ note, source, id: "auto-" + note });
     if (r.state !== "Cancelled") {
-      for (const l of r.lines)
-        if (!l.price) review("Missing price · " + l.name, l.refs.name);
+      for (const l of r.lines) {
+        if (l.proposed)
+          snapshot.issues.push({
+            id: "auto-proposal-" + l.name,
+            source: l.proposed.source,
+            note: "Confirm customer price",
+            proposalFor: l.name,
+            unitPrice: l.proposed.amount,
+          });
+        else if (!l.price) review("Missing price · " + l.name, l.refs.name);
+      }
       if (r.discount > r.subtotal)
         review("Discount exceeds subtotal", r.refs.discount);
       if (!r.lines.length) review("Add a product", i);
@@ -430,34 +447,38 @@ export function attach(steps: Step[], data: z.infer<typeof output>) {
   });
 }
 export function parse(text: string): Step[] {
-  return text
-    .trim()
-    .split(/\r?\n/)
-    .filter((t) => t.trim())
-    .map((t) => {
-      const line = t.trim().replace(/^[\u200e\u200f]+/, "");
-      const stamp = line.match(
-        /^\[?(?:\d{1,4}[/-]\d{1,2}[/-]\d{1,4},?\s+)?(\d{1,2}:\d\d(?::\d\d)?(?:\s?[ap]m)?)\]?\s*(?:-\s*)?/i,
-      );
-      const body = line.slice(stamp?.[0].length ?? 0);
-      const match = body.match(
-        /^(customer|buyer|seller|merchant|ሻጭ|ገዢ|ገዥ|ደንበኛ|unknown|\?)\s*[:፡፦]\s*/i,
-      );
-      return {
-        id: uid(),
-        role: !match
-          ? "Customer"
-          : /seller|merchant|ሻጭ/i.test(match[1])
-            ? "Seller"
-            : /unknown|\?/.test(match[1].toLowerCase())
-              ? "Unknown"
-              : "Customer",
-        text: body.slice(match?.[0].length || 0).trim(),
-        origin: "pending",
-        time: stamp?.[1] ?? now(),
-        actions: [],
-      };
-    });
+  return (
+    text
+      .trim()
+      // Adjacent quoted turns are common when copying a bilingual example.
+      .replace(/([”"])[ \t]+(?=[“"])/g, "$1\n")
+      .split(/\r?\n/)
+      .filter((t) => t.trim())
+      .map((t) => {
+        const line = t.trim().replace(/^[\u200e\u200f]+/, "");
+        const stamp = line.match(
+          /^\[?(?:\d{1,4}[/-]\d{1,2}[/-]\d{1,4},?\s+)?(\d{1,2}:\d\d(?::\d\d)?(?:\s?[ap]m)?)\]?\s*(?:-\s*)?/i,
+        );
+        const body = line.slice(stamp?.[0].length ?? 0);
+        const match = body.match(
+          /^(customer|buyer|seller|merchant|ሻጭ|ገዢ|ገዥ|ደንበኛ|unknown|\?)\s*[:፡፦]\s*/i,
+        );
+        return {
+          id: uid(),
+          role: !match
+            ? "Customer"
+            : /seller|merchant|ሻጭ/i.test(match[1])
+              ? "Seller"
+              : /unknown|\?/.test(match[1].toLowerCase())
+                ? "Unknown"
+                : "Customer",
+          text: body.slice(match?.[0].length || 0).trim(),
+          origin: "pending",
+          time: stamp?.[1] ?? now(),
+          actions: [],
+        };
+      })
+  );
 }
 export function mask(s: string) {
   return s

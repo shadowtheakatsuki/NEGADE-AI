@@ -1,3 +1,5 @@
+**Historical draft.** This describes an earlier prototype. The current version processes pasted text with local rules. See the [current walkthrough](../README.md) and [evaluation guide](evaluation.md) for what to demonstrate.
+
 # Recording and presentation
 
 Record a clean browser window at 1440 × 960 or larger. Use the prepared examples, clear unrelated tabs and keep real customer details and secrets off screen. Set zoom to 100%. Check download permissions. Use the built-in 30s tour or follow the sequence below. No publication or recording is included.
