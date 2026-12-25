@@ -90,14 +90,14 @@ button.deltaReceipt {
   display: grid;
   gap: 3px;
 }
-.deltaReceipt span:last-child {
+.deltaReceipt span:nth-child(2) {
   text-align: right;
   font-family: var(--mono);
 }
 .clarifyReply {
   margin-block: 8px;
 }
-.clarifyReply p {
+.clarifyReply textarea {
   color: var(--text);
   margin: 7px 0;
   user-select: text;
@@ -302,5 +302,101 @@ button.deltaReceipt:focus-visible {
   }
   .quickCheck .checkPaper {
     min-height: 355px;
+  }
+}
+
+.clarifyReply textarea {
+  display: block;
+  width: 100%;
+  min-height: 78px;
+  resize: vertical;
+  font: inherit;
+  line-height: 1.55;
+  padding: 10px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 9px;
+}
+.clarifyReply textarea:focus-visible {
+  outline: 2px solid var(--lime);
+  outline-offset: 2px;
+}
+.deltaReceipt q {
+  display: block;
+  width: 100%;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+  color: var(--sub);
+  padding-top: 7px;
+  border-top: 1px dashed var(--line);
+  font-size: 13px;
+  font-weight: 400;
+}
+
+.coverage button small {
+  display: block;
+  width: 100%;
+  text-align: left;
+}
+dialog:has(#liveSheet) {
+  width: min(94vw, 910px);
+  max-height: 92dvh;
+  background: var(--bg2);
+}
+dialog:has(#liveSheet) > section {
+  padding: clamp(14px, 2.4vw, 25px);
+}
+#liveSheet {
+  border: 0;
+  padding: 0;
+  gap: clamp(15px, 3vw, 34px);
+}
+#liveSheet .eyebrow {
+  display: none;
+}
+#liveSheet h2 {
+  font-size: clamp(22px, 3vw, 36px);
+  margin: 0;
+}
+#liveSheet .checkPaper {
+  padding: 18px;
+  gap: 12px;
+  min-height: 290px;
+}
+#liveSheet form button {
+  padding-inline: 10px;
+}
+@media (max-width: 820px) {
+  dialog:has(#liveSheet) {
+    width: min(96vw, 530px);
+  }
+  #liveSheet > .stack {
+    gap: 9px;
+  }
+  #liveSheet .checkPaper {
+    min-height: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  dialog:has(#liveSheet),
+  #liveSheet * {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+@media (max-width: 480px) {
+  #liveSheet .choiceRail {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+  }
+  #liveSheet .chip {
+    justify-content: center;
+  }
+  #liveSheet .checkPaper {
+    padding: 14px;
+  }
+  dialog:has(#liveSheet) > section {
+    gap: 10px;
   }
 }

@@ -1,6 +1,4 @@
-**Historical draft.** This describes an earlier prototype. The current version processes pasted text with local rules. See the [current walkthrough](../README.md) and [evaluation guide](evaluation.md) for what to demonstrate.
-
-# NEGADÉ AI · ነጋዴ
+# NEGADÉ · ነጋዴ
 
 **AIGen Hackathon 2026 · Local Business & Commerce · Ethiopia**
 
@@ -16,26 +14,20 @@ Turn a changing English or Amharic customer chat into an editable order and birr
 
 An Ethiopian merchant might quote a price in English, receive a colour correction in Amharic and get a transfer claim in the same thread. The last message alone rarely tells the whole story. Retyping an order by hand can lose the original price, count a cancelled item or mistake a claim for received money.
 
-## Product
+## What to try
 
-NEGADÉ accepts pasted messages and chat screenshots. Merchants review speaker labels, redact details and choose when to send data to Gemini. Structured events reconstruct the order one message at a time. Merchants can scrub history without calling the model again, compare two points in time and inspect source messages. A correction becomes another entry in the history. Once reviewed, the order can become a printable invoice, a confirmed sale and an explicitly approved stock deduction.
+Start a blank order and paste “Three bags at 800 birr each, please.” followed on the next line by “ሁለት ብቻ”. The second message means “just two”. The change receipt shows the original message and the 800 birr difference. Because the customer supplied the price, the 1,600 birr estimate needs merchant approval. Add “I paid 1600” after approval. The invoice keeps the balance open until the merchant verifies receipt independently.
 
-## Innovation and implementation
+For a harder test, start with a bag and a cap and ask for “just two”. The app asks which product to change. The trader can edit a suggested question and copy it into their messaging app.
 
-The model proposes changes. A separate TypeScript reducer calculates in integer santim. Evidence comes directly from the transcript. A customer cannot confirm a payment. In the clothing example a reported 1,000 ETB transfer leaves 3,600 ETB due until a merchant confirms receipt. The interface shows the conditional balance of 2,600 ETB separately.
+## How it works
 
-The Next.js app uses React, Motion, local fonts, Recharts, Zod, the Google Gen AI SDK and jsPDF. The configured default is Gemini 3.5 Flash. Codex assisted implementation and testing. The live model has not been evaluated in this build session. Eight prepared business examples and a small offline parser require no key.
+The prototype runs deterministic TypeScript rules in the browser. The order engine uses integer santim, keeps evidence for amounts and quantities, and rebuilds the order one message at a time. Similar spelling can trigger a review suggestion. It never authorises a financial change. Codex assisted development and testing.
 
-## Impact and measurement
+The eight example replays use prepared steps. Pasting new text uses the local parser. The app does not import screenshots, read Telegram or WhatsApp accounts, contact a language model or check bank transactions.
 
-The aim is to reduce re-entry and help small businesses identify changes before dispatch. Evaluate that claim in a future merchant pilot by comparing time to confirmed order, unresolved corrections and discrepancies against independently reviewed orders. No customer interviews, savings figures or field results are claimed.
+## Evidence and limits
 
-## Challenges and scale
+[Order tests](evaluation.md) compares 50 written examples with known results. Two timed tasks let a participant try manual and assisted order entry. No independent merchant study is included. The impact on error rates and time per order remains to be measured with willing traders and unfamiliar transcripts.
 
-Ambiguous references and mixed-language price changes require explicit review. Payment trust, mobile comparison and Ethiopic invoice rendering required separate design decisions. Current storage is per browser. Scaling beyond a demo requires authenticated multi-device sync, transactional stock reservations, shared rate limiting and an independently annotated multilingual evaluation set.
-
-## Submission checklist
-
-- Open the public site and repository from a signed-out browser. Confirm the README links resolve and the deployment matches the intended revision.
-- Verify the eight demos on a clean browser. Check the local calculation lab and show live results only after actually running them.
-- Record the walkthrough in [demo-script.md](demo-script.md).
+[Demo script](demo-script.md) · [Architecture](architecture.md) · [Privacy](privacy.md) · [Limitations](limitations.md)

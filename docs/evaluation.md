@@ -1,12 +1,12 @@
 # Order tests
 
-Open **Order tests** and select **Run all 40**. The browser parses each example from its raw chat, rebuilds the order and compares the result against the expected products, quantities, unit prices, totals, delivery, discount, payment claim, cancellation and review status. You can inspect a case or export the results as JSON.
+Open **Order tests** and select **Run all 50**. The browser parses each example from its raw chat, rebuilds the order and compares the result against the expected products, quantities, unit prices, totals, delivery, discount, payment claim, cancellation and review status. You can inspect a case or export the results as JSON.
 
 The examples are hand-written checks for supported patterns. The match rate describes these examples only. The separate automated tests in tests/orders.test.ts also check each stage of all eight demos, corrections, duplicate messages and ambiguous prices.
 
 ## What the numbers mean
 
-Eight groups contain five hand-written cases each. Use the group buttons to run just one group. Each case contributes its latest result. A failed run counts as a mismatch. The payment column compares reported and confirmed amounts. The calculation column checks arithmetic separately from the exact order. The language groups describe these examples only.
+Ten groups contain five hand-written cases each. Use the group buttons to run just one group. Each case contributes its latest result. A failed run counts as a mismatch. The payment column compares reported and confirmed amounts. The calculation column checks arithmetic separately from the exact order. The language groups describe these examples only.
 
 ## Run a small merchant pilot
 
@@ -17,3 +17,45 @@ Eight groups contain five hand-written cases each. Use the group buttons to run 
 5. Report both timing and correctness, including failures and task order. Each participant sees two different tasks. A small convenience sample does not establish typical savings, adoption, or accuracy. The tool cannot verify a participant's occupation.
 
 Automated browser checks also exercise the trial interface. Never count them as participant sessions.
+
+## Reproduce the checks
+
+Use a fresh browser profile with no private orders. The browser suite clears storage on its test origin. Start a local production server after installing the locked dependencies and running the build. With Playwright Chromium installed, run the browser suite in another terminal. Use PREVIEW_URL when the origin differs from the default local port 3000.
+
+~~~sh
+npm run typecheck
+npm run lint
+npm test
+npm run build
+npm start
+~~~
+
+~~~sh
+npm run e2e
+~~~
+
+Each category button runs five cases. The results export includes expected and actual output, matched counts, errors and denominators. Unrun cases do not count as passes. The ten categories include dedicated cancellation and payment checks. The overall payment metric includes chats without a transfer, so check the payment group separately.
+
+The impact tests cover buyer proposals, exact and ambiguous corrections, seller overrides, duplicate claims, manual edits and verification locks. The browser audit exercises keyboard activation, Escape and focus return, an editable clarification, actual PDF download, payment verification, manual price preservation, exports and outgoing request checks.
+
+### Baseline and scope
+
+The initial check on 70d7c80 produced a two-bag estimate and the correct approved invoice. It also exposed a read-only clarification, manual edits being discarded by chat rebuilds, and a repeated transfer report counted twice after rewording. These are regression cases in this update. Automated checks and the scripted task comparison provide no independent merchant adoption data.
+
+## Local verification on 25 December 2026
+
+The baseline was commit 70d7c80. The results below cover the updated local build. They do not establish which version is live.
+
+| Check | Result | Scope |
+| --- | --- | --- |
+| Node tests | 173 passed, 0 failed, 0 skipped | All TypeScript test files, transpiled with the TypeScript API and run with Node's test runner |
+| Order arithmetic | 120 of 120 | One of the 173 tests checks five products, three prices, four corrections and two fulfilment modes against independently specified santim amounts |
+| Browser scenarios | 9 passed, 0 failed | Existing Playwright helpers and the new audit executed against the local production server using a separate Chromium 131 profile over CDP |
+| Layout combinations | 56 passed, 0 failed | Included in the browser scenarios. Home and workspace, two languages, two themes, seven widths from 360 to 1920 pixels |
+| Evaluation examples | 50 matched, 0 mismatches | Ten hand-written groups. Matches are also exercised by other tests |
+| API | 2 checks passed | Local mode reported by GET and POST refused with HTTP 405 |
+| Build, type checks, lint | Passed | Next.js production build, TypeScript and ESLint |
+
+The browser audit checked a minimum 4.5 to 1 text contrast ratio on the main action in both themes and on the light change receipt, review badge and invoice. This covers selected surfaces only. The same scenario verified the invoice text and a non-empty PDF download with a PDF signature. The browser recorded no transcript request, form POST or third-party HTTP request during that scenario. This does not constitute a full security audit. Mobile checks used simulated viewport sizes. Physical phones and independent translation review remain untested.
+
+No independent participant sessions were conducted in this review. There are no participant mistakes, feedback or measured time savings to report. Test counts overlap and should not be added together.

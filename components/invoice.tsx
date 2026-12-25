@@ -63,6 +63,14 @@ export function summary(o: Order, c: Settings, am: boolean) {
   return [...head, ...rows.map((l) => l.join("   ")), ...tail].join("\n");
 }
 export async function pdf(o: Order, c: Settings, am: boolean) {
+  const order = current(o.steps);
+  if (
+    !order.lines.length ||
+    order.state === "Cancelled" ||
+    order.issues.length
+  ) {
+    throw new Error("Review this order before exporting.");
+  }
   const { jsPDF } = await import("jspdf");
   await document.fonts.load('400 24px "Noto Sans Ethiopic Variable"', "ነጋዴ");
   await document.fonts.ready;

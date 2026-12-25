@@ -108,3 +108,99 @@ test("cancelled orders suppress estimates and previous changes", () => {
   assert.equal(estimate(h.at(-1)!), null);
   assert.equal(latestChange(h), null);
 });
+
+import { reviseChat } from "../lib/rules";
+for (const wording of [
+  "ሁለትብቻ",
+  "ሁለት ብቻ፣ እባክዎ።",
+  "እባክዎን፣ ሁለት ብቻ",
+  "2 ብቻ ነው",
+  "ሁለት ብቻ እባክዎን",
+]) {
+  test("polite or compact correction " + wording, () => {
+    const r = current(parseOrder(price + "\n" + wording));
+    assert.deepEqual(
+      [r.total, r.issues.length, r.lines.length],
+      [160000, 0, 1],
+    );
+  });
+}
+test("a merchant's unit price survives editing an earlier quantity", () => {
+  const edited = reviseChat(
+    [
+      ...parseOrder(price + "\nJust two"),
+      manual("agreed price", {
+        type: "SET_UNIT_PRICE",
+        item: "Bag",
+        amount: 72550,
+      }),
+    ],
+    2,
+    parse("Just one")[0],
+  );
+  assert.equal(current(edited).total, 72550);
+  assert.equal(current(edited).lines[0].refs.price, 3);
+  assert.equal(current(reviseChat(edited, 2)).total, 217650);
+});
+test("editing a quote requires a new approval but changing quantity preserves the price", () => {
+  const s = parseOrder(pitch);
+  const approved = [
+    ...s,
+    manual("quote", {
+      type: "SET_UNIT_PRICE",
+      item: "Bag",
+      amount: 80000,
+      approvedSource: s[0].id,
+    }),
+  ];
+  assert.equal(
+    current(reviseChat(approved, 1, parse("Just one")[0])).total,
+    80000,
+  );
+  const amended = current(
+    reviseChat(approved, 0, parse("3 bags at 900 birr each")[0]),
+  );
+  assert.equal(amended.due, 0);
+  assert.equal(estimate(amended), 180000);
+  assert.ok(amended.issues.some((i) => i.proposalFor === "Bag"));
+});
+test("same transfer in two languages is a review, not a second payment", () => {
+  const order = parseOrder(price + "\nሁለት ብቻ\nI paid 1600 birr\n1600 ብር ልኬያለሁ");
+  const r = current(order);
+  assert.deepEqual(
+    [r.total, r.claimed, r.paid, r.due, r.issues.length],
+    [160000, 160000, 0, 160000, 1],
+  );
+  assert.equal(
+    current([...order, manual("verified", { type: "VERIFY", amount: 160000 })])
+      .due,
+    0,
+  );
+});
+test("a pending quote has no payable balance to compare to a transfer", () => {
+  const r = current(parseOrder(pitch + "\nI paid 1600"));
+  assert.equal(r.claimed, 160000);
+  assert.equal(r.issues.length, 1);
+  assert.equal(r.issues[0].proposalFor, "Bag");
+});
+test("verification locks edits and deletion of historical chat", () => {
+  const s = [
+    ...parseOrder(price),
+    manual("bank checked", { type: "VERIFY", amount: 160000 }),
+  ];
+  assert.equal(reviseChat(s, 0), s);
+  assert.equal(current(s).due, 80000);
+});
+test("unrelated names never redirect a financial change", () => {
+  const s = [
+    ...parseOrder(price),
+    manual("manual price", {
+      type: "SET_UNIT_PRICE",
+      amount: 71000,
+      item: "Bag",
+    }),
+  ];
+  const r = current(reviseChat(s, 0, parse("3 bottles")[0]));
+  assert.equal(r.total, 240000);
+  assert.ok(r.issues.length);
+});

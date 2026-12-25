@@ -406,9 +406,6 @@ dialog:has(.demoVideo) h3 {
   --lift-shadow: 0 12px 24px -9px #000a, 0 4px 9px -5px #0007;
   --lift-edge: color-mix(in srgb, var(--lime) 50%, var(--line));
 }
-[data-theme="light"] .landing {
-  --lift-shadow: 0 14px 26px -11px #23391e3b, 0 4px 9px -5px #23391e22;
-}
 @media (hover: hover) and (pointer: fine) {
   .landing
     :is(

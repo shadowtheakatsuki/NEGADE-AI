@@ -13,3 +13,9 @@ The [invoice panel](../components/invoice.tsx) limits sharing to the latest unca
 The browser normalises number words, selected transliterations and Ethiopic numerals. A quantity followed by “ብቻ” can target a single product. A named correction uses product matching. An ambiguous reference requests a choice and offers a question the merchant can copy. A one-character spelling difference from a supported quantity modifier can prompt review. Similarity alone cannot modify an order.
 
 An explicit customer unit quote is stored separately from the seller price, along with its message reference. The estimate uses it only for previews. Accepted prices, payments, stock and invoices use the order engine. A new seller price or manual approval supersedes the proposal. The before-and-after comparison uses adjacent order snapshots and shows the message responsible for the change. It is a change in the order amount, not a measured financial saving.
+
+## Revisions and repeated claims
+
+Rebuilding a changed message retains prior steps and reinterprets subsequent chat lines. Explicit manual prices and quantities keep their product targets. A missing target requests review. Quote approvals carry a reference to their source message. Changing that source calls for another review. Earlier decisions affected by a rebuild do not silently reconfirm an order. Once a transfer is verified, history editing is locked. Append a correction instead.
+
+An identical text or another report of the same amount can represent the same transfer. Repeated amounts prompt review instead of accumulating more claimed funds. For genuinely separate equal instalments the merchant must reconcile each transfer. Verification still requires the merchant to check the payment record.

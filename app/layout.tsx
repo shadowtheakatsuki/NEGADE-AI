@@ -6,6 +6,7 @@ import "./style.css";
 import "./interaction.css";
 import "./examples.css";
 import "./check.css";
+import "./light.css";
 export const metadata = {
   title: "NEGADÉ · ነጋዴ — Chat orders and invoices",
   description:

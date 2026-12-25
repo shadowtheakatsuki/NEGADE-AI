@@ -8,6 +8,8 @@ export const categories = [
   "Ambiguity",
   "Quantity changes",
   "Safety checks",
+  "Cancellations",
+  "Payment handling",
 ];
 type Line = [string, number, number | null];
 export type Case = {
@@ -324,6 +326,88 @@ export const dataset: Case[] = [
     130000,
     { claimed: 130000, clarify: true },
   ),
+  fixture(
+    "Two bags\nSeller: 800 each\nCancel my order",
+    [[add("Bag", 2)], [price("Bag", 80000)], [cancel]],
+    [["Bag", 2, 80000]],
+    0,
+    { cancelled: true },
+  ),
+  fixture(
+    "ሶስት ቦርሳ\nሻጭ: አንዱ 500 ብር\nሁሉንም ሰርዝ",
+    [[add("ቦርሳ", 3)], [price("ቦርሳ", 50000)], [cancel]],
+    [["ቦርሳ", 3, 50000]],
+    0,
+    { cancelled: true },
+  ),
+  fixture(
+    "3 caps\nSeller: 200 each\nRemove one cap",
+    [[add("Cap", 3)], [price("Cap", 20000)], [qty("Cap", 2)]],
+    [["Cap", 2, 20000]],
+    40000,
+  ),
+  fixture(
+    "One cake\nSeller: 300 plus 20 delivery\nCancel the cake",
+    [
+      [add("Cake", 1)],
+      [price("Cake", 30000), { type: "SET_DELIVERY", amount: 2000 }],
+      [remove("Cake")],
+    ],
+    [],
+    0,
+    { method: "Delivery", fee: 2000 },
+  ),
+  fixture(
+    "2 shirts\nSeller: 500 each\nRemove 3 shirts",
+    [[add("Shirt", 2)], [price("Shirt", 50000)], [ask]],
+    [["Shirt", 2, 50000]],
+    100000,
+    { clarify: true },
+  ),
+  ...[
+    {
+      claims: ["I paid 250", "I transferred 250"],
+      amounts: [25000, 25000],
+      claimed: 25000,
+      clarify: true,
+    },
+    {
+      claims: ["500 ብር ልኬያለሁ"],
+      amounts: [50000],
+      claimed: 50000,
+      clarify: false,
+    },
+    {
+      claims: ["Sent 125", "Sent 375"],
+      amounts: [12500, 37500],
+      claimed: 50000,
+      clarify: false,
+    },
+    {
+      claims: ["I paid 100.25"],
+      amounts: [10025],
+      claimed: 10025,
+      clarify: false,
+    },
+    {
+      claims: ["I paid 500", "500 ብር ከፍያለሁ"],
+      amounts: [50000, 50000],
+      claimed: 50000,
+      clarify: true,
+    },
+  ].map(({ claims, amounts, claimed, clarify }) =>
+    fixture(
+      ["Two bags", "Seller: 250 each", ...claims].join("\n"),
+      [
+        [add("Bag", 2)],
+        [price("Bag", 25000)],
+        ...amounts.map((n) => [claim(n)]),
+      ],
+      [["Bag", 2, 25000]],
+      50000,
+      { claimed, clarify },
+    ),
+  ),
 ].map((c, i) => ({ ...c, group: categories[Math.floor(i / 5)] }));
 export function score(
   actual: ReturnType<typeof shape>,
@@ -345,7 +429,7 @@ export function score(
     actual.cancelled === expected.cancelled,
     actual.clarify === expected.clarify,
     actual.total ===
-      (actual.cancelled
+      (actual.cancelled || !actual.lines.length
         ? 0
         : Math.max(0, subtotal - actual.discount) + actual.fee),
     actual.claimed === expected.claimed && actual.paid === expected.paid,

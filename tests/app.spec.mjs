@@ -1,3 +1,4 @@
+import { auditChecks } from "./audit.mjs";
 import { pitchChecks } from "./pitch.mjs";
 import { orderChecks } from "./review.mjs";
 import { localAnalysis } from "./local-analysis.mjs";
@@ -45,4 +46,11 @@ test("pitch, proposed price, manual approval and two timed tasks", async ({
 }) => {
   test.setTimeout(80000);
   await pitchChecks(page, process.env.PREVIEW_URL || "http://localhost:3000");
+});
+
+test("keyboard correction, merchant edits, receipts, payments and exports", async ({
+  page,
+}) => {
+  test.setTimeout(90000);
+  await auditChecks(page, process.env.PREVIEW_URL || "http://localhost:3000");
 });

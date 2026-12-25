@@ -218,9 +218,12 @@ function closeWord(word: string, match: string) {
 function instruction(raw: string, lines: Line[], seller: boolean): Action[] {
   const correct = /^(?:actually|instead|just|only) | instead$/.test(raw);
   const s = raw
-    .replace(/^(?:actually |sorry |ok |okay |fine |please |እባክህ |እባክሽ )+/, "")
     .replace(
-      /(?: please| እባክህ| እባክሽ| እፈልጋለሁ| ስጠኝ| ይላኩልኝ| for lunch| instead)+$/,
+      /^(?:actually |sorry |ok |okay |fine |please |እባክህ |እባክሽ |እባክዎ |እባክዎን )+/,
+      "",
+    )
+    .replace(
+      /(?: please| እባክህ| እባክሽ| እባክዎ| እባክዎን| እፈልጋለሁ| ስጠኝ| ይላኩልኝ| for lunch| instead)+$/,
       "",
     );
   if (/^(?:ok|okay|thank you|thanks|hello|hi|እሺ|ሰላም|አመሰግናለሁ)$/.test(s))
@@ -271,6 +274,9 @@ function instruction(raw: string, lines: Line[], seller: boolean): Action[] {
   if (/^(?:etb\s*)?\d+(?:\.\d+)?\s*(?:birr|etb|ብር|each)(?: |$)/i.test(s))
     return [ask("Label seller prices with Seller: or ሻጭ:")];
   const t = s
+    .replace(/^(\S+)ብቻ(?= |$)/u, (text, word: string) =>
+      numbers.has(word) || /^\d+$/.test(word) ? word + " ብቻ" : text,
+    )
     .replace(
       /^(?:i (?:need|want|would like)|i'd like|can i (?:get|have)|could i (?:get|have)|please send(?: me)?|send me|just|only) /,
       "",
@@ -300,7 +306,7 @@ function instruction(raw: string, lines: Line[], seller: boolean): Action[] {
   const only = t
     .replace(/(\d)(ብቻ)/g, "$1 $2")
     .match(
-      /^(\d{1,4})(?: (.+?))? (?:ብቻ|only|bicha)(?: አድርገው| አድርግልኝ| አድርጊልኝ| ይሁን)?$/,
+      /^(\d{1,4})(?: (.+?))? (?:ብቻ|only|bicha)(?: አድርገው| አድርግልኝ| አድርጊልኝ| ነው| ይሁን)?$/,
     );
   if (only) {
     const target = only[2] ?? "";
@@ -396,8 +402,11 @@ function interpret(m: Step, lines: Line[]): Action[] {
       .replace(/[,፣]\s*(?=(?:size|ቁጥር) )/gi, " ")
       .replace(/[።!.\s]+$/, ""),
   )
-    .replace(/^(actually|fine|ok|okay|sorry|please|እባክህ|እባክሽ)[,፣]\s*/, "$1 ")
-    .replace(/[,፣] *(please|thanks|እባክህ|እባክሽ)$/, " $1");
+    .replace(
+      /^(actually|fine|ok|okay|sorry|please|እባክህ|እባክሽ|እባክዎ|እባክዎን)[,፣]\s*/,
+      "$1 ",
+    )
+    .replace(/[,፣] *(please|thanks|እባክህ|እባክሽ|እባክዎ|እባክዎን)$/, " $1");
   if (
     !text ||
     m.text.length > 1500 ||
@@ -471,4 +480,52 @@ export function rules(input: Step[]): Step[] {
     return next;
   });
   return result;
+}
+
+// Reinterpret affected chat messages in their original order. Preserve explicit
+// merchant work, but never silently replay a decision about a replaced quote.
+export function reviseChat(
+  steps: Step[],
+  at: number,
+  replacement?: Step,
+): Step[] {
+  if (
+    !steps[at] ||
+    steps[at].role === "Merchant" ||
+    steps.some((s) => s.actions.some((a) => a.type === "VERIFY"))
+  )
+    return steps;
+  const rebuilt: Step[] = [];
+  for (const [index, s] of steps.entries()) {
+    if (index < at) {
+      rebuilt.push(s);
+      continue;
+    }
+    if (index === at) {
+      if (replacement)
+        rebuilt.push({ ...replacement, origin: "pending", actions: [] });
+      continue;
+    }
+    if (s.role !== "Merchant") {
+      rebuilt.push({ ...s, origin: "pending", actions: [] });
+      continue;
+    }
+    // A previous confirmation or choice doesn't approve changed evidence.
+    if (
+      s.actions.some(
+        (a) =>
+          a.type === "STATUS" ||
+          (a.type === "RESOLVE" &&
+            !rebuilt
+              .slice(0, at)
+              .some((old) => a.resolve?.startsWith(old.id + "-"))),
+      )
+    ) {
+      rebuilt.push({
+        ...s,
+        actions: [ask("Recheck earlier approval after editing")],
+      });
+    } else rebuilt.push(s);
+  }
+  return rules(rebuilt);
 }

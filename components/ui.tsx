@@ -108,8 +108,18 @@ export function Modal({
   const ref = useRef<HTMLDialogElement>(null);
   useEffect(() => {
     const d = ref.current!;
+    const trigger = document.activeElement;
     d.showModal();
-    return () => d.close();
+    return () => {
+      d.close();
+      // React may detach the dialog before the browser can restore focus.
+      if (
+        trigger instanceof HTMLElement &&
+        trigger.isConnected &&
+        document.activeElement === document.body
+      )
+        trigger.focus({ preventScroll: true });
+    };
   }, []);
   return (
     <dialog

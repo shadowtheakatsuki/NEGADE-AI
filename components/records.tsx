@@ -163,7 +163,9 @@ export function Records({
                   {o.id} · {o.date.slice(0, 10)}
                 </small>
               </b>
-              <span className="status">{label(r.status)}</span>
+              <span className="status" data-state={r.status}>
+                {label(r.status)}
+              </span>
               <b className="mono">{money(r.total)} ETB</b>
               <ArrowUpRight />
             </button>

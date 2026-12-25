@@ -2,7 +2,7 @@
 
 # NEGADÉ · ነጋዴ
 
-**From conversation to commerce.** Your customers chat. NEGADÉ handles the rest.
+**From conversation to commerce.** Turn a changing customer chat into a draft you can check before invoicing.
 
 AIGen Hackathon 2026 · Ethiopia · Local Business & Commerce
 
@@ -69,6 +69,8 @@ Customer: 1000 ብር ልኬያለሁ
 
 ## Try the 800 birr correction
 
+Choose **Try the 800 birr correction** on the first screen to edit a fresh follow-up. The quick check runs local rules against one fixed opening message. The eight shop replays use prepared steps. For a live test with arbitrary supported messages, open **Paste my chat**. [30-second demo script](docs/demo-script.md)
+
 Paste these two messages into a new order.
 
 ~~~text
@@ -100,7 +102,7 @@ Open [localhost:3000](http://localhost:3000). No provider accounts or keys are r
 ## How it works
 
 - [Order processing](docs/architecture.md) covers message parsing, corrections, evidence and invoice totals.
-- [Testing](docs/evaluation.md) explains what the 40 example conversations measure.
+- [Testing](docs/evaluation.md) explains what the 50 example conversations measure.
 - [Storage](docs/privacy.md) and [limitations](docs/limitations.md) cover device access, backups and review.
 - [Watch the 30-second walkthrough](public/negade-demo-v2.mp4).
 

@@ -23,6 +23,62 @@ import {
   norm,
 } from "@/lib/engine";
 export type Inspect = (index: number, value: string) => void;
+function Clarification({
+  count,
+  lines,
+}: {
+  count: number;
+  lines: RecordState["lines"];
+}) {
+  const { t, toast } = useApp();
+  const [custom, setCustom] = useState<string | null>(null);
+  const draft =
+    t(
+      "Which product should I set to " + count + "?",
+      "የትኛውን ምርት ብዛት ወደ " + count + " ልቀይር?",
+    ) +
+    " " +
+    lines.map((l) => l.name + " × " + l.qty).join(" · ");
+  const reply = custom ?? draft;
+  return (
+    <div className="clarifyReply">
+      <label>
+        <small>
+          {t("Edit the question before copying", "ከመቅዳትዎ በፊት ጥያቄውን ያርሙ")}
+        </small>
+        <textarea
+          rows={3}
+          value={reply}
+          onChange={(e) => setCustom(e.target.value)}
+        />
+      </label>
+      <div className="between wrap">
+        <button
+          className="link"
+          disabled={!reply.trim()}
+          onClick={async () => {
+            try {
+              await navigator.clipboard.writeText(reply);
+              toast(t("Copied", "ተቀድቷል"));
+            } catch {
+              toast(
+                t("Select and copy the question above.", "ጥያቄውን መርጠው ይቅዱ።"),
+              );
+            }
+          }}
+        >
+          <Copy size={14} />
+          {t("Copy question", "ጥያቄውን ቅዳ")}
+        </button>
+        {custom !== null && (
+          <button className="link" onClick={() => setCustom(null)}>
+            {t("Reset question", "ጥያቄውን መልስ")}
+          </button>
+        )}
+      </div>
+    </div>
+  );
+}
 function Field({
   value,
   change,
@@ -152,7 +208,7 @@ export function OrderPanel({
           {preview !== null && <small>{t("Estimate", "ግምት")} </small>}
           <OrderTotal value={preview ?? r.total} /> ETB
         </strong>
-        <span className="status">
+        <span className="status" data-state={r.status}>
           {t(
             r.status,
             (
@@ -202,6 +258,7 @@ export function OrderPanel({
               {money(change.delta)} ETB
             </b>
           </span>
+          <q dir="auto">{o.steps[change.source].text}</q>
         </button>
       )}
       {r.issues.length > 0 && (
@@ -239,6 +296,7 @@ export function OrderPanel({
                         {
                           type: "SET_UNIT_PRICE",
                           item: a.proposalFor,
+                          approvedSource: o.steps[a.source].id,
                           amount: a.unitPrice,
                         },
                       )
@@ -250,42 +308,7 @@ export function OrderPanel({
                 </div>
               )}
               {a.qty && !stopped && r.lines.length > 0 && (
-                <div className="clarifyReply">
-                  <small>
-                    {t("Ask before changing the order", "ትዕዛዙን ከመቀየር በፊት ይጠይቁ")}
-                  </small>
-                  <p>
-                    {t(
-                      "Which product should I set to " + a.qty + "?",
-                      "የትኛውን ምርት ብዛት ወደ " + a.qty + " ልቀይር?",
-                    )}{" "}
-                    {r.lines.map((l) => l.name + " × " + l.qty).join(" · ")}
-                  </p>
-                  <button
-                    className="link"
-                    onClick={async (e) => {
-                      const reply =
-                        e.currentTarget.parentElement?.querySelector(
-                          "p",
-                        )?.textContent;
-                      if (!reply) return;
-                      try {
-                        await navigator.clipboard.writeText(reply);
-                        toast(t("Copied", "ተቀድቷል"));
-                      } catch {
-                        toast(
-                          t(
-                            "Select and copy the question above.",
-                            "ጥያቄውን መርጠው ይቅዱ።",
-                          ),
-                        );
-                      }
-                    }}
-                  >
-                    <Copy size={14} />
-                    {t("Copy question", "ጥያቄውን ቅዳ")}
-                  </button>
-                </div>
+                <Clarification key={a.id} count={a.qty} lines={r.lines} />
               )}
               {!stopped && !a.id.startsWith("auto-") && (
                 <div className="wrap">

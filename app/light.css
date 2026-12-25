@@ -1,0 +1,146 @@
+/* Paper and ink. Keep action, review and payment colours distinct. */
+[data-theme="light"] {
+  --bg: #fcf9f2;
+  --bg2: #f5f2eb;
+  --surface: #fff;
+  --high: #edeae2;
+  --lime: #00645e;
+  --on-accent: #fff;
+  --hover: #004e4a;
+  --green: #086b47;
+  --warm: #974018;
+  --text: #122f34;
+  --sub: #3e5459;
+  --muted: #526265;
+  --line: #183c4129;
+  --red: #a62b36;
+  --blue: #205b92;
+  --tint: #03887815;
+  --mint: #d7f2eb;
+  --peach: #ffeada;
+  --shadow: 0 22px 54px -18px #204a4840, 0 4px 10px -5px #4c321626;
+  color-scheme: light;
+}
+[data-theme="light"] .landing {
+  --lift-shadow: 0 14px 26px -11px #16494338, 0 4px 9px -5px #53330f22;
+}
+[data-theme="light"] .brand svg path:last-child {
+  fill: #cb6436;
+}
+[data-theme="light"] .heroWrap {
+  background:
+    radial-gradient(ellipse 52% 75% at 81% 48%, #c1e9e1, transparent),
+    radial-gradient(ellipse 55% 61% at 8% 95%, #ffead5, transparent);
+}
+[data-theme="light"] .landscape {
+  color: #b56238;
+}
+[data-theme="light"] :is(.badge, .verify) {
+  background: var(--peach);
+  color: var(--warm);
+  border-color: #b24b192e;
+}
+[data-theme="light"] :is(.eyebrow, .sampleLabel, .bagRun svg:nth-child(even)) {
+  color: var(--warm);
+}
+[data-theme="light"] .actions .btn:first-child {
+  box-shadow:
+    inset 0 1px #ffffff38,
+    0 6px 16px -6px #00565066;
+}
+[data-theme="light"] .demo {
+  background: linear-gradient(120deg, #e5f3f0 10%, #f6efe3);
+  box-shadow:
+    var(--shadow),
+    0 0 0 6px #ffffff58;
+}
+[data-theme="light"] :is(.demoTop, .demoFoot) {
+  background: #fffefaed;
+}
+[data-theme="light"] .demo .picker {
+  background: var(--surface);
+}
+[data-theme="light"] :is(.msg, .bubble, .checkBubble) {
+  background: var(--surface);
+  box-shadow: 0 3px 6px -4px #27464442;
+}
+[data-theme="light"]
+  :is(
+    .msg.Seller,
+    .bubble.seller,
+    .slip .billitem:is(:hover, :focus-visible),
+    .checkSum b
+  ) {
+  background: var(--mint);
+  color: #064e47;
+  border-color: #00695d2e;
+}
+[data-theme="light"] :is(.bubble.active, .msg.focus) {
+  border-color: var(--lime);
+  box-shadow: 0 0 0 3px var(--tint);
+}
+[data-theme="light"] .bridge > svg:last-child {
+  border-color: #00695d42;
+  box-shadow: 0 3px 9px #1e453417;
+}
+[data-theme="light"] .slip {
+  background: linear-gradient(155deg, #fff, #fffdf8);
+  box-shadow: 0 8px 18px #47311414;
+}
+[data-theme="light"] :is(.slip, .billitem, .invoice) {
+  color: var(--text);
+}
+[data-theme="light"] :is(.billtotal strong, .checkSum strong) {
+  color: var(--lime);
+}
+[data-theme="light"] .slip .verify:hover:not(:disabled) {
+  background: #ffd5b5;
+  color: #732b10;
+}
+[data-theme="light"] :is(.topbar, .panelHead, .tabs, .compose) {
+  background: #fffdf8;
+}
+[data-theme="light"] .desk aside {
+  background: #f0f3ef;
+}
+[data-theme="light"] .messages {
+  background-color: #f5f8f6;
+}
+[data-theme="light"] .msg.Merchant {
+  background: var(--bg2);
+}
+[data-theme="light"] :is(.panel, .quickCheck .checkBubble) {
+  box-shadow: 0 4px 10px -6px #48372126;
+}
+[data-theme="light"]
+  :is(
+    input:not([type="range"], [type="checkbox"], [type="radio"]),
+    select,
+    textarea
+  ) {
+  background-color: var(--surface);
+}
+[data-theme="light"] .status[data-state="Cancelled"] {
+  color: var(--red);
+  background: #fff0ef;
+  border-color: #b12c352b;
+}
+[data-theme="light"] .status[data-state="Draft"] {
+  color: var(--sub);
+  background: var(--bg2);
+  border-color: var(--line);
+}
+[data-theme="light"] .status[data-state="Needs review"] {
+  background: var(--peach);
+  color: var(--warm);
+  border-color: #b94c192e;
+}
+[data-theme="light"] .orderGuide[data-state="Needs review"],
+[data-theme="light"] .review {
+  border-color: #b94c192e;
+  background: #fff6ed;
+}
+[data-theme="light"] .deltaReceipt {
+  background: #e4f6f1;
+  border-color: #00695d30;
+}

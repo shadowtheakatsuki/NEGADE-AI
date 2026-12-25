@@ -38,7 +38,7 @@ import {
   parse,
 } from "@/lib/engine";
 import { manual, samples } from "@/lib/samples";
-import { rules } from "@/lib/rules";
+import { reviseChat, rules } from "@/lib/rules";
 import { OrderPanel } from "./order";
 import { Invoice, Settings } from "./invoice";
 import { usePlayer, useApp, OrderTotal, Modal } from "./ui";
@@ -296,22 +296,13 @@ export default function Editor({
     if (
       !confirm(
         t(
-          "Rebuild the order from this chat? This will reset manual edits. You can undo this change.",
-          "ትዕዛዙ ከውይይቱ እንደገና ይዘጋጅ? በእጅ ያደረጓቸው ለውጦች ይነሳሉ። ወደ ቀድሞው መመለስ ይችላሉ።",
+          "Recalculate this order? Manual edits stay. Check earlier approvals again. You can undo this change.",
+          "ትዕዛዙ ከውይይቱ እንደገና ይዘጋጅ? በእጅ ያደረጓቸው ለውጦች ይቆያሉ። የቀድሞ ማረጋገጫዎችን ይከልሱ። ወደ ቀድሞው መመለስ ይችላሉ።",
         ),
       )
     )
       return;
-    const steps = o.steps.flatMap((m, j) =>
-      j === at
-        ? replacement
-          ? [replacement]
-          : []
-        : m.role === "Merchant"
-          ? []
-          : [{ ...m, origin: "pending" as const, actions: [] }],
-    );
-    apply({ ...o, steps: rules(steps) });
+    apply({ ...o, steps: reviseChat(o.steps, at, replacement) });
     open("");
   }
   return (
@@ -340,7 +331,11 @@ export default function Editor({
         </div>
       </div>
       {tour < 0 && n > 0 && (
-        <div className="orderGuide" key={o.steps.at(-1)?.id}>
+        <div
+          className="orderGuide"
+          data-state={r.status}
+          key={o.steps.at(-1)?.id}
+        >
           <div>
             <b role="status">
               {i !== last

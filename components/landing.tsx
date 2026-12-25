@@ -907,6 +907,7 @@ export default function Landing() {
   const { go, t } = useApp(),
     [idx, pick] = useState(0),
     [menu, show] = useState(false),
+    [live, setLive] = useState(false),
     [float, scroll] = useState(false);
   useEffect(() => {
     function check() {
@@ -964,6 +965,14 @@ export default function Landing() {
           </div>
         </Modal>
       )}
+      {live && (
+        <Modal
+          title={t("Live order check", "የትዕዛዝ ማረጋገጫ")}
+          close={() => setLive(false)}
+        >
+          <QuickCheck compact />
+        </Modal>
+      )}
       <HeroSurface>
         <section className="hero">
           <div className="pitch">
@@ -995,9 +1004,14 @@ export default function Landing() {
             </div>
             <div className="demoLinks">
               <VideoDemo />
-              <a className="link" href="#check">
+              <button
+                type="button"
+                className="link"
+                aria-haspopup="dialog"
+                onClick={() => setLive(true)}
+              >
                 {t("Try the 800 birr correction", "የ800 ብር እርማት ይሞክሩ")}
-              </a>
+              </button>
               <small className="row">
                 <Check size={15} />
                 {t("No account needed", "መለያ አያስፈልግም")}

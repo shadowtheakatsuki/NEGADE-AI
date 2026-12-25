@@ -58,7 +58,8 @@ function Parcels({ qty }: { qty: number }) {
     </div>
   );
 }
-export default function QuickCheck() {
+export default function QuickCheck({ compact = false }: { compact?: boolean }) {
+  const section = compact ? "liveSheet" : "check";
   const quiet = useReducedMotion();
   const { t, go } = useApp();
   const [typed, edit] = useState(corrections[0]),
@@ -82,13 +83,17 @@ export default function QuickCheck() {
     apply(word);
   }
   return (
-    <section id="check" className="quickCheck" aria-labelledby="checkHeading">
+    <section
+      id={section}
+      className="quickCheck"
+      aria-labelledby={section + "Heading"}
+    >
       <div className="stack">
         <div className="eyebrow">
           <ScanLine size={17} />
           {t("Live order check", "የትዕዛዝ ማረጋገጫ")}
         </div>
-        <h2 id="checkHeading">
+        <h2 id={section + "Heading"}>
           {t("Two words can change the bill.", "ሁለት ቃላት ሂሳቡን ሊቀይሩ ይችላሉ።")}
         </h2>
         <div className="checkBubble">{original}</div>
@@ -120,7 +125,7 @@ export default function QuickCheck() {
               {c === applied && (
                 <motion.span
                   className="choiceGlide"
-                  layoutId="live-correction"
+                  layoutId={section + "-correction"}
                   transition={
                     quiet
                       ? { duration: 0 }

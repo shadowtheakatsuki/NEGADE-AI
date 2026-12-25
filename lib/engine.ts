@@ -46,6 +46,7 @@ export type Message = z.infer<typeof input>;
 export type Action = Omit<z.infer<typeof proposal>, "source" | "type"> & {
   type: (typeof types)[number] | "VERIFY" | "RESOLVE" | "STATUS";
   resolve?: string;
+  approvedSource?: string;
 };
 export type Step = {
   id: string;
@@ -118,7 +119,8 @@ export function replay(
 ) {
   const r = empty(),
     ids = new Set<string>(),
-    seen = new Set<string>();
+    seen = new Set<string>(),
+    claimedAmounts = new Set<number>();
   return steps.map((raw, i) => {
     const s = prepare ? prepare(raw, r) : raw;
     r.changes = [];
@@ -306,6 +308,16 @@ export function replay(
             say(item + " × " + q);
             break;
           case "SET_UNIT_PRICE":
+            if (
+              a.approvedSource &&
+              (!manual ||
+                !line?.proposed ||
+                steps[line.proposed.source]?.id !== a.approvedSource ||
+                line.proposed.amount !== n)
+            ) {
+              flag("Recheck earlier approval after editing");
+              break;
+            }
             if (!line || !n) {
               flag("Check product and unit price");
               break;
@@ -338,6 +350,13 @@ export function replay(
               flag("Check payment amount");
               break;
             }
+            // The same transfer often appears in different words or languages.
+            // A merchant can verify distinct instalments against the balance.
+            if (claimedAmounts.has(n)) {
+              flag("Repeated payment amount • verify separately");
+              break;
+            }
+            claimedAmounts.add(n);
             r.claimed += n;
             r.refs.claimed = i;
             say("Reported " + money(n) + " ETB · verify receipt");
@@ -384,7 +403,7 @@ export function replay(
       if (r.discount > r.subtotal)
         review("Discount exceeds subtotal", r.refs.discount);
       if (!r.lines.length) review("Add a product", i);
-      if (r.claimed > r.due)
+      if (r.claimed > r.due && r.lines.every((l) => l.price))
         review("Reported amount exceeds balance", r.refs.claimed);
     }
     if (r.paid > r.total)

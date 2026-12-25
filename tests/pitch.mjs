@@ -73,8 +73,8 @@ export async function pitchChecks(p, url) {
   await btn("Download this trial").waitFor();
   assert.equal(await p.locator(".trial .accent").count(), 2);
   await btn("Clear and restart").click();
-  await btn("Run all 40").click();
-  await p.getByText(/40 \/ 40 matched/).waitFor({ timeout: 18000 });
-  assert.equal(await p.locator(".case .accent").count(), 40);
+  await btn("Run all 50").click();
+  await p.getByText(/50 \/ 50 matched/).waitFor({ timeout: 18000 });
+  assert.equal(await p.locator(".case .accent").count(), 50);
   assert.deepEqual(posts, []);
 }

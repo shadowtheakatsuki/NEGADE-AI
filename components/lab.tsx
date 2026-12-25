@@ -23,14 +23,61 @@ export default function Lab() {
   const stats = results.map((r) =>
     r.actual ? score(r.actual, dataset[r.index].expected) : [],
   );
+  const groups = categories.map((group) => {
+    const cases = dataset.flatMap((data, i) =>
+      data.group === group ? [i] : [],
+    );
+    const checked = results.filter((r) => cases.includes(r.index));
+    const passed = checked.filter(
+      (r) => r.actual && score(r.actual, dataset[r.index].expected)[0],
+    ).length;
+    return {
+      group,
+      cases,
+      passed,
+      tested: checked.length,
+      failed: checked.length - passed,
+      available: cases.length,
+    };
+  });
+  const matched = stats.filter((row) => row[0]).length;
+  function report() {
+    return {
+      scope: "hand-written regression cases only",
+      tested: results.length,
+      passed: matched,
+      failed: results.length - matched,
+      available: dataset.length,
+      groups: groups.map(({ group, passed, tested, failed, available }) => ({
+        group,
+        passed,
+        tested,
+        failed,
+        available,
+      })),
+      results: results.map(
+        ({ index, actual, elapsed, error, date, model }) => ({
+          caseNumber: index + 1,
+          group: dataset[index].group,
+          chat: dataset[index].chat,
+          expected: dataset[index].expected,
+          actual: actual ?? null,
+          passed: actual ? score(actual, dataset[index].expected)[0] : false,
+          error,
+          elapsed,
+          date,
+          model,
+        }),
+      ),
+    };
+  }
   async function run(ids: number[]) {
     const list = [...results];
     for (const i of ids) {
       wait(i);
       await new Promise((r) => setTimeout(r, 20));
       const start = performance.now(),
-        item = dataset[i],
-        messages = parse(item.chat);
+        item = dataset[i];
       const result: Result = {
         index: i,
         elapsed: 0,
@@ -38,7 +85,7 @@ export default function Lab() {
         date: new Date().toISOString(),
       };
       try {
-        result.steps = rules(messages);
+        result.steps = rules(parse(item.chat));
         result.actual = shape(current(result.steps));
       } catch (e) {
         result.error = (e as Error).message;
@@ -61,8 +108,8 @@ export default function Lab() {
       <h2>{t("How well does NEGADÉ understand?", "ነጋዴ ምን ያህል ይረዳል?")}</h2>
       <p>
         {t(
-          "Test the same local rules used in the workspace against 40 written examples. Scores apply only to these examples. Try a timed task to compare your own results.",
-          "40 የውይይት ምሳሌዎችን በስራ ቦታው ላይ በሚጠቀሙት መሣሪያ ይፈትሹ። ውጤቱ ከሚጠበቀው ትዕዛዝ ጋር ይነጻጸራል።",
+          "Test the same local rules used in the workspace against 50 written examples. Scores apply only to these examples. Try a timed task to compare your own results.",
+          "50 የውይይት ምሳሌዎችን በስራ ቦታው ላይ በሚጠቀሙት መሣሪያ ይፈትሹ። ውጤቱ ከሚጠበቀው ትዕዛዝ ጋር ይነጻጸራል።",
         )}
       </p>
       <Trial />
@@ -93,19 +140,9 @@ export default function Lab() {
                 : t("Run all " + dataset.length, dataset.length + "ዎቹን ፈትሽ")}
           </button>
           <button
-            disabled={!results.length}
+            disabled={!results.length || busy >= 0}
             onClick={() =>
-              download(
-                "evaluation.json",
-                JSON.stringify(
-                  results.map((r) => ({
-                    ...r,
-                    expected: dataset[r.index].expected,
-                  })),
-                  null,
-                  2,
-                ),
-              )
+              download("evaluation.json", JSON.stringify(report(), null, 2))
             }
           >
             <Download />
@@ -139,25 +176,20 @@ export default function Lab() {
         })}
       </div>
       <div className="coverage">
-        {categories.map((group) => {
-          const cases = dataset.flatMap((data, i) =>
-            data.group === group ? [i] : [],
-          );
-          const checked = results.filter((r) => cases.includes(r.index));
-          const matched = checked.filter(
-            (r) => r.actual && score(r.actual, dataset[r.index].expected)[0],
-          ).length;
-          return (
-            <button key={group} disabled={busy >= 0} onClick={() => run(cases)}>
-              <span>{label(group)}</span>
-              <b>
-                {checked.length
-                  ? matched + " / " + checked.length
-                  : t("Run", "ፈትሽ") + " " + cases.length}
-              </b>
-            </button>
-          );
-        })}
+        {groups.map(({ group, cases, passed, tested, failed, available }) => (
+          <button key={group} disabled={busy >= 0} onClick={() => run(cases)}>
+            <span>{label(group)}</span>
+            <b>
+              {tested ? passed + " / " + tested : t("Run ", "ፈትሽ ") + available}
+            </b>
+            {tested > 0 && (
+              <small className={failed ? "warn" : ""}>
+                {failed} {t("failed", "አልተዛመደም")} · {available - tested}{" "}
+                {t("untested", "አልተፈተሸም")}
+              </small>
+            )}
+          </button>
+        ))}
       </div>
       <small>
         {t(
