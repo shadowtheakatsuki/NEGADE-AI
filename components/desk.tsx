@@ -19,7 +19,15 @@ import {
   CheckCheck,
   ChevronRight,
 } from "lucide-react";
-import { Brand, Switches, Modal, useApp, download, ChatChoices } from "./ui";
+import {
+  Brand,
+  Switches,
+  ThemeToggle,
+  Modal,
+  useApp,
+  download,
+  ChatChoices,
+} from "./ui";
 import { Order } from "@/lib/engine";
 import { demo, blank, samples } from "@/lib/samples";
 import { defaults, Settings } from "./invoice";
@@ -276,6 +284,7 @@ export default function Desk({
             <strong>{title && t(title[1], title[2])}</strong>
           </div>
           <div className="row">
+            <ThemeToggle />
             <button className="searchBtn" title="Search" onClick={palette}>
               <Search />
               <span>{t("Search", "ፈልግ")}</span>
@@ -306,7 +315,7 @@ export default function Desk({
           </div>
         </div>
         <div className="content">
-          <div className="context between">
+          <div className="context between" data-saved={!sandbox && saved}>
             {sandbox ? (
               <>
                 <strong>

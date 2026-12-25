@@ -78,6 +78,8 @@ export async function layout(p, url, snap = async () => {}) {
   await p.getByText("USB-C cable", { exact: true }).first().click();
   await p.getByLabel("Price USB-C cable").click();
   await snap("evidence");
+  await p.setViewportSize({ width: 360, height: 860 });
+  await p.locator(".mobileTabs").waitFor();
   await p
     .locator(".mobileTabs button")
     .nth(1)

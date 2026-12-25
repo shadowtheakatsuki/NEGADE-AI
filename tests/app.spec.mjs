@@ -59,3 +59,11 @@ import { assist } from "./assist.mjs";
 test("theme origin, consent and isolated GPT suggestion", async ({ page }) => {
   await assist(page, process.env.PREVIEW_URL || "http://localhost:3000");
 });
+
+import { mobile } from "./mobile.mjs";
+test("touch switching, review and invoice on mobile Chromium", async ({
+  page,
+}) => {
+  test.setTimeout(60000);
+  await mobile(page, process.env.PREVIEW_URL || "http://localhost:3000");
+});

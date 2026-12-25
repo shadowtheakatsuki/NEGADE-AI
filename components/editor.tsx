@@ -1,7 +1,10 @@
 "use client";
 import Clarifier from "./clarifier";
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffect, useRef, useSyncExternalStore } from "react";
 import {
+  ClipboardList,
+  ReceiptText,
+  ChartColumn,
   Pencil,
   Trash2,
   History,
@@ -83,6 +86,13 @@ function difference(a: RecordState, b: RecordState) {
       ["Δ " + money(b.total - a.total) + " ETB"],
     );
 }
+const compactQuery = "(max-width: 800px)";
+function listenForWidth(change: () => void) {
+  const media = matchMedia(compactQuery);
+  media.addEventListener("change", change);
+  return () => media.removeEventListener("change", change);
+}
+const sectionIcons = [ClipboardList, ReceiptText, ChartColumn, History];
 export default function Editor({
   o,
   save,
@@ -306,6 +316,43 @@ export default function Editor({
     apply({ ...o, steps: reviseChat(o.steps, at, replacement) });
     open("");
   }
+  const compact = useSyncExternalStore(
+    listenForWidth,
+    () => matchMedia(compactQuery).matches,
+    () => false,
+  );
+  function choose(j: number) {
+    switchSide(j < 0 ? 0 : 1);
+    view(Math.max(0, j));
+    mark(undefined);
+    if (
+      compact &&
+      root.current &&
+      root.current.getBoundingClientRect().top < 56
+    ) {
+      root.current.scrollIntoView({ block: "start", behavior: "instant" });
+    }
+  }
+  const sectionTabs = (
+    <div className="tabs">
+      {titles.map((name, j) => {
+        const Icon = sectionIcons[j],
+          active = tab === j && (!compact || !!side);
+        return (
+          <button
+            key={j}
+            className={active ? "chosen" : ""}
+            aria-pressed={active}
+            onClick={() => choose(j)}
+          >
+            {compact && <Icon size={18} />}
+            {name}
+            {active && !compact && <motion.i layoutId="tab" />}
+          </button>
+        );
+      })}
+    </div>
+  );
   return (
     <div className="editor screen">
       <div className="between editorHead">
@@ -334,6 +381,13 @@ export default function Editor({
       {tour < 0 && n > 0 && (
         <div
           className="orderGuide"
+          data-review-open={
+            !!side &&
+            tab === 0 &&
+            i === last &&
+            !pending &&
+            r.status === "Needs review"
+          }
           data-state={r.status}
           key={o.steps.at(-1)?.id}
         >
@@ -456,26 +510,19 @@ export default function Editor({
           <button onClick={() => guide(-1)}>Skip</button>
         </div>
       )}
-      <div className="seg mobileTabs">
-        <button
-          className={!side ? "selected" : ""}
-          onClick={() => {
-            switchSide(0);
-            view(0);
-          }}
-        >
-          {t("Conversation", "ውይይት")}
-        </button>
-        <button
-          className={side ? "selected" : ""}
-          onClick={() => {
-            switchSide(1);
-            view(0);
-          }}
-        >
-          {t("Order", "ትዕዛዝ")} · {money(r.total)} ETB
-        </button>
-      </div>
+      {compact && (
+        <div className="mobileTabs">
+          <button
+            aria-pressed={!side}
+            className={!side ? "chosen" : ""}
+            onClick={() => choose(-1)}
+          >
+            <MessageSquare size={18} />
+            {t("Chat", "ውይይት")}
+          </button>
+          {sectionTabs}
+        </div>
+      )}
       <div
         className="panels"
         ref={root}
@@ -682,22 +729,7 @@ export default function Editor({
           <GripVertical size={14} />
         </div>
         <div className={"panel " + (!side ? "hid" : "")}>
-          <div className="tabs">
-            {titles.map((name, j) => (
-              <button
-                key={name}
-                className={tab === j ? "chosen" : ""}
-                onClick={() => {
-                  view(j);
-                  switchSide(1);
-                  mark(undefined);
-                }}
-              >
-                {name}
-                {tab === j && <motion.i layoutId="tab" />}
-              </button>
-            ))}
-          </div>
+          {!compact && sectionTabs}
           {locked && (
             <div className="notice between">
               {o.deducted ? "Stock applied · locked" : "Replay · read only"}

@@ -70,7 +70,7 @@ export function Brand() {
   );
 }
 export function Switches() {
-  const { t, toggle, language, light } = useApp();
+  const { t, language } = useApp();
   return (
     <>
       <button
@@ -82,20 +82,24 @@ export function Switches() {
         <Languages size={17} />
         <span>{t("አማርኛ", "English")}</span>
       </button>
-      <button
-        className="icon themeToggle"
-        aria-label="Toggle theme"
-        aria-pressed={light}
-        title={
-          light
-            ? t("Use dark mode", "ጨለማ ገጽታ")
-            : t("Use light mode", "ብርሃን ገጽታ")
-        }
-        onClick={(event) => toggle(event.currentTarget)}
-      >
-        {light ? <Moon /> : <Sun />}
-      </button>
+      <ThemeToggle />
     </>
+  );
+}
+export function ThemeToggle() {
+  const { t, toggle, light } = useApp();
+  return (
+    <button
+      className="icon themeToggle"
+      aria-label="Toggle theme"
+      aria-pressed={light}
+      title={
+        light ? t("Use dark mode", "ጨለማ ገጽታ") : t("Use light mode", "ብርሃን ገጽታ")
+      }
+      onClick={(event) => toggle(event.currentTarget)}
+    >
+      {light ? <Moon /> : <Sun />}
+    </button>
   );
 }
 export function Modal({

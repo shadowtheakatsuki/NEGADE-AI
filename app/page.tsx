@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useState } from "react";
+import { useEffect, useState, useRef } from "react";
 import { flushSync } from "react-dom";
 import { MotionConfig } from "motion/react";
 import { App } from "@/components/ui";
@@ -17,6 +17,7 @@ export default function Home() {
     [page, set] = useState("home"),
     [sample, example] = useState<number>(),
     [message, toast] = useState("");
+  const switching = useRef<ViewTransition | null>(null);
   function sync() {
     set(place());
     const params = new URLSearchParams(location.search),
@@ -42,15 +43,46 @@ export default function Home() {
   function prefer(a: boolean, b: boolean, button?: HTMLButtonElement) {
     const root = document.documentElement;
     const effect = a !== am ? "language" : "theme";
+    // Storage and history can be restricted in embedded mobile browsers.
     const update = () => {
-      const url = new URL(location.href);
-      url.searchParams.set("lang", a ? "am" : "en");
-      url.searchParams.set("theme", b ? "light" : "dark");
-      history.replaceState(history.state, "", url);
-      flushSync(sync);
+      root.dataset.theme = b ? "light" : "dark";
+      root.lang = a ? "am" : "en";
+      flushSync(() => {
+        lang(a);
+        mode(b);
+      });
+      try {
+        localStorage.am = String(a);
+        localStorage.light = String(b);
+      } catch {}
+      try {
+        const url = new URL(location.href);
+        url.searchParams.set("lang", root.lang);
+        url.searchParams.set("theme", root.dataset.theme);
+        history.replaceState(history.state, "", url);
+      } catch {}
     };
+    if (switching.current) {
+      switching.current.skipTransition();
+      update();
+      return;
+    }
     if (matchMedia("(prefers-reduced-motion: reduce)").matches) {
       update();
+      return;
+    }
+    // Mobile view-transition snapshots swallow a second tap on the adjacent
+    // theme switch. Fade the content while keeping the header interactive.
+    if (effect === "language" && matchMedia("(max-width: 800px)").matches) {
+      update();
+      for (const node of document.querySelectorAll(
+        ".hero, .desk .content, dialog[open] section",
+      )) {
+        node.animate?.([{ opacity: 0.36 }, { opacity: 1 }], {
+          duration: 190,
+          easing: "ease-out",
+        });
+      }
       return;
     }
     if (!document.startViewTransition) {
@@ -60,7 +92,6 @@ export default function Home() {
       });
       return;
     }
-    if (root.dataset.switching) return;
     if (effect === "theme") {
       // The command menu can also switch themes. Use the visible switch then.
       const source =
@@ -83,13 +114,20 @@ export default function Home() {
       );
     }
     root.dataset.switching = effect;
-    const transition = document.startViewTransition(update);
     const clear = () => {
+      switching.current = null;
       delete root.dataset.switching;
       for (const name of ["origin", "radius", "time"])
         root.style.removeProperty("--reveal-" + name);
     };
-    void transition.finished.then(clear, clear);
+    try {
+      const transition = document.startViewTransition(update);
+      switching.current = transition;
+      void transition.finished.then(clear, clear);
+    } catch {
+      clear();
+      update();
+    }
   }
   useEffect(() => {
     sync();

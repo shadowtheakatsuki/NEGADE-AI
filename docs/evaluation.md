@@ -65,3 +65,9 @@ No independent participant sessions were conducted in this review. There are no 
 All 178 unit tests and 10 Chromium browser scenarios passed on the updated local build, including the 56 layout combinations. The production build, ESLint, TypeScript and local API checks passed. The switch was exercised by keyboard from the home and workspace controls. The reveal was inspected at 390 and 1280 pixels. Reduced motion bypassed the reveal.
 
 The browser test intercepted the GPT endpoint and verified a redacted single line, consent, an unchanged draft and local order creation. Server tests used simulated provider and shared counter responses. An isolated local ledger allowed reservations 4,999 and 5,000 and refused 5,001. No paid model request, live Redis check or hosted deployment was performed. These checks do not establish model accuracy, account enforcement or actual billing.
+
+## Mobile follow-up
+
+The latest local production build passed 178 unit tests, 11 browser scenarios, lint, type checks and the local API checks. These include the 56 layout combinations. A separate 375-pixel check of nine pages in English and Amharic found no horizontal page overflow across the 18 combinations.
+
+The new Chromium touch test reproduces a switch tap 100 ms after a language change, reloads the selected palette and repeats the toggle inside the workspace. It checks the product editor at 320, 360, 375, 390, 430 and 768 pixels, then taps the quantity controls and opens the 1,600 ETB invoice. Test coverage uses simulated mobile screens. Physical devices, Safari and on-screen keyboards remain unverified.

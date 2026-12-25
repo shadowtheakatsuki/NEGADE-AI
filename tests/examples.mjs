@@ -101,6 +101,7 @@ export async function examples(p, url, snap = async () => {}) {
   await p.setViewportSize({ width: 360, height: 840 });
   for (let i = 0; i < 8; i++) {
     await picker.selectOption(String(i));
+    await p.locator(".demoSwitch button").last().click();
     await finalStep(i);
     assert.ok(
       await p

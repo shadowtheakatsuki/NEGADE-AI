@@ -300,6 +300,7 @@ function ChatReplay({ index }: { index: number }) {
     { i, jump, controls } = usePlayer(steps.length, index === 0 ? 2 : 1, true);
   const states = replay(steps),
     r = states[i];
+  const [bill, showBill] = useState(false);
   const [link, setLink] = useState<{
     step: number;
     source: number;
@@ -331,7 +332,17 @@ function ChatReplay({ index }: { index: number }) {
   }
   return (
     <>
-      <div className="demoBody">
+      <div className="demoSwitch">
+        <button aria-pressed={!bill} onClick={() => showBill(false)}>
+          <MessagesSquare size={16} />
+          {t("Chat", "ውይይት")}
+        </button>
+        <button aria-pressed={bill} onClick={() => showBill(true)}>
+          <ReceiptText size={16} />
+          {t("Invoice", "ደረሰኝ")} · {money(r.total)} ETB
+        </button>
+      </div>
+      <div className="demoBody" data-bill={bill}>
         <div className="chat">
           <div className="row cap">
             <MessagesSquare size={15} />
@@ -380,7 +391,15 @@ function ChatReplay({ index }: { index: number }) {
             <ReceiptText size={15} />
             {t("Live invoice", "ደረሰኝ")}
           </div>
-          <Slip r={r} index={index} source={jump} trace={trace} />
+          <Slip
+            r={r}
+            index={index}
+            source={(step) => {
+              jump(step);
+              showBill(false);
+            }}
+            trace={trace}
+          />
         </div>
       </div>
       <ChangeCue index={index} step={i} states={states} />

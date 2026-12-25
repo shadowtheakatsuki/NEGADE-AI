@@ -1,0 +1,495 @@
+.demoSwitch,
+.topbar .themeToggle,
+.phonePrice,
+.phoneQty {
+  display: none;
+}
+.themeToggle {
+  touch-action: manipulation;
+  flex-shrink: 0;
+}
+
+@media screen and (max-width: 800px) {
+  html {
+    scroll-padding-top: 72px;
+    scroll-padding-bottom: calc(90px + env(safe-area-inset-bottom));
+  }
+  .topbar .themeToggle,
+  .nav .themeToggle {
+    display: inline-flex;
+    width: 44px;
+    min-height: 44px;
+  }
+  .topbar .row:last-child {
+    flex-shrink: 0;
+    gap: 4px;
+  }
+  .topbar .searchBtn {
+    width: 44px;
+    padding: 0;
+  }
+  .topbar .row:first-child strong {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .desk .topbar .crumb {
+    display: none;
+  }
+  .desk .content:has(.editor) {
+    display: flex;
+    flex-direction: column;
+    padding-bottom: calc(96px + env(safe-area-inset-bottom));
+  }
+  .content:has(.editor) .context[data-saved="true"] {
+    order: 2;
+    margin-block: 14px;
+  }
+  .desk .context :is(button, small, strong) {
+    font-size: 13px;
+  }
+  .editorHead h3 {
+    line-height: 1.2;
+  }
+  .desk .editorHead {
+    margin: 12px 0;
+    gap: 5px;
+  }
+  .editorHead .row {
+    gap: 4px;
+    flex-shrink: 0;
+  }
+  .editorHead .row .timeLink {
+    display: none;
+  }
+  .desk .editorHead button {
+    font-size: 14px;
+    padding: 0 10px;
+  }
+  .editorHead button.chip {
+    background: transparent;
+    box-shadow: none;
+    padding-inline: 8px;
+  }
+  .desk .orderGuide {
+    margin-bottom: 8px;
+    border-radius: 14px;
+    padding: 8px 10px 8px 14px;
+  }
+  /* On the order panel the review card already contains the required action. */
+  .editor .orderGuide[data-review-open="true"],
+  .editor .orderGuide:has(.phoneReview) {
+    display: none;
+  }
+  .desk .orderGuide span {
+    display: none;
+  }
+  .desk .orderGuide b {
+    font-size: 14px;
+    line-height: 1.4;
+  }
+  .desk .orderGuide button {
+    min-height: 44px;
+    font-size: 13px;
+    padding: 0 12px;
+    flex-shrink: 0;
+  }
+  .desk .mobileTabs {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 2px;
+    top: 0;
+    position: sticky;
+    z-index: 5;
+    background: var(--bg);
+    padding-block: 6px;
+    margin: 0;
+  }
+  .mobileTabs .tabs {
+    display: contents;
+  }
+  .desk .mobileTabs button {
+    height: auto;
+    min-height: 56px;
+    padding: 6px 0;
+    gap: 5px;
+    flex-direction: column;
+    color: var(--sub);
+    font-size: clamp(11px, 3vw, 13px);
+    line-height: 1.2;
+    border-radius: 12px;
+    overflow-wrap: anywhere;
+    touch-action: manipulation;
+  }
+  .desk .mobileTabs button.chosen {
+    color: var(--lime);
+    background: var(--tint);
+    font-weight: 700;
+  }
+  .desk .mobileTabs svg {
+    width: 20px;
+    height: 20px;
+  }
+  .editor .panels {
+    scroll-margin: 0;
+  }
+  .editor .panel:not(.conversation) {
+    height: auto;
+    overflow: visible;
+  }
+  .editor .recordBody {
+    overflow: visible;
+    padding: 16px;
+    flex: auto;
+  }
+  .editor .recordBody .stack {
+    gap: 15px;
+  }
+  .editor .record > .between:first-child {
+    gap: 8px;
+    font-size: 14px;
+    align-items: center;
+  }
+  .record > .between:first-child .accent {
+    order: 3;
+    flex: 1 0 100%;
+    font-size: 22px;
+  }
+  .record .deltaReceipt {
+    width: 100%;
+    padding: 14px;
+    font-size: 15px;
+  }
+  .desk .review {
+    padding: 14px;
+  }
+  .review .wrap {
+    gap: 10px;
+  }
+  .desk .review button,
+  .desk .review .chip,
+  .desk .review .btn {
+    min-height: 44px;
+    font-size: 14px;
+  }
+  .review .secondary {
+    width: 100%;
+  }
+  .desk .itemRow.headings {
+    display: none;
+  }
+  .desk .record .itemRow:not(.headings) {
+    display: grid;
+    grid-template-columns: minmax(128px, 1fr) minmax(0, 1fr) 44px;
+    grid-template-areas: "name name remove" "qty unit unit" "counter price price";
+    gap: 7px 12px;
+    padding: 10px;
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    background: var(--bg);
+  }
+  .record .phoneQty,
+  .record .phonePrice {
+    display: block;
+    color: var(--sub);
+    font-size: 13px;
+  }
+  .record .phoneQty {
+    grid-area: qty;
+  }
+  .record .phonePrice {
+    grid-area: unit;
+  }
+  .record .itemRow .counter {
+    grid-area: counter;
+  }
+  .record .itemRow > button {
+    grid-area: remove;
+    color: var(--red);
+  }
+  .record .itemRow > input:first-of-type {
+    grid-area: name;
+    font-weight: 650;
+  }
+  .record .itemRow > input:last-of-type {
+    grid-area: price;
+  }
+  .desk .record .itemRow > input:not([type]),
+  .desk .newItem input,
+  .desk .record input:not([type]),
+  .desk .record select,
+  .desk .compose select {
+    font-size: 16px !important;
+    min-height: 44px;
+    padding: 8px;
+    border-color: var(--line);
+    background: var(--surface);
+  }
+  .desk .record .counter button {
+    width: 42px;
+    min-height: 46px;
+    touch-action: manipulation;
+  }
+  .desk .record .counter input:not([type]) {
+    padding: 0;
+    min-width: 40px;
+  }
+  .record .itemRow svg {
+    width: 18px;
+    height: 18px;
+  }
+  .desk .record .newItem {
+    grid-template-columns: 1fr 1.4fr 44px;
+    gap: 10px;
+  }
+  .newItem input:first-child {
+    grid-column: 1/-1;
+  }
+  .record .newItem button {
+    padding: 0;
+  }
+  .editor .conversation {
+    height: clamp(400px, calc(100dvh - 350px), 720px);
+  }
+  .editor .messages {
+    padding: 14px;
+    gap: 12px;
+  }
+  .editor .msg {
+    max-width: 98%;
+    padding: 5px 12px 10px;
+  }
+  .desk .msg .row button,
+  .desk .panelHead .row button {
+    width: 40px;
+    min-height: 40px;
+  }
+  .editor .panelHead .row {
+    gap: 0;
+  }
+  .editor .panelHead {
+    padding-inline: 12px;
+  }
+  .editor .compose select {
+    width: 90px;
+  }
+  .editor .compose form button {
+    min-width: 44px;
+  }
+  .editor .compose:focus-within {
+    scroll-margin-block: 72px 110px;
+  }
+  .desk .bottomNav {
+    padding-inline: 6px;
+    gap: 2px;
+  }
+  .desk .bottomNav button {
+    font-size: 11px;
+    min-height: 50px;
+    overflow-wrap: anywhere;
+  }
+  .desk .bottomNav .selected {
+    background: var(--tint);
+  }
+  .desk:has(.content :is(input, textarea):focus) .bottomNav {
+    display: none;
+  }
+  .desk .sheetLinks button {
+    min-height: 48px;
+    justify-content: flex-start;
+    padding-inline: 10px;
+  }
+  dialog[open] {
+    max-height: 92dvh;
+    overscroll-behavior: contain;
+  }
+  dialog[open] > section {
+    padding-bottom: calc(22px + env(safe-area-inset-bottom));
+  }
+  dialog:has(textarea[aria-label="Conversation"]) section > .wrap:last-child {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  dialog:has(textarea[aria-label="Conversation"])
+    section
+    > .wrap:last-child
+    .btn {
+    min-height: 50px;
+    font-size: 16px;
+  }
+  dialog .clarifier summary {
+    font-size: 14px;
+  }
+  dialog .clarifier summary small {
+    display: none;
+  }
+}
+@media screen and (max-width: 680px) {
+  .nav .lang {
+    min-width: 56px;
+    touch-action: manipulation;
+  }
+  .landing .nav .row {
+    gap: 3px;
+  }
+  .nav .icon.menu {
+    width: 44px;
+  }
+  .landing .nav .themeToggle {
+    width: 44px;
+    background: var(--tint);
+    border-radius: 50%;
+    color: var(--lime);
+  }
+  .landing .hero {
+    gap: 28px;
+    padding-block: 36px 44px;
+  }
+  .landing .pitch h1 {
+    line-height: 1.1;
+    margin-block: 18px;
+  }
+  .landing:lang(am) .pitch h1 {
+    line-height: 1.36;
+  }
+  .landing .pitch p {
+    font-size: 16px;
+    line-height: 1.6;
+  }
+  .pitch .actions {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin: 24px 0 14px;
+  }
+  .landing .actions .btn {
+    padding: 8px 4px;
+    min-height: 52px;
+    font-size: 14px;
+    gap: 6px;
+  }
+  .landing .demoLinks {
+    display: flex;
+    justify-content: center;
+    gap: 6px 14px;
+  }
+  .landing .demoLinks > small {
+    display: none;
+  }
+  .landing .demoLinks .link {
+    min-height: 44px;
+    font-size: 13px;
+  }
+  .demo .demoTop {
+    padding: 12px;
+    gap: 6px;
+  }
+  .demo .picker {
+    font-size: 13px;
+    min-height: 44px;
+  }
+  .demo .demoTop .icon {
+    width: 40px;
+  }
+  .demo .demoSwitch {
+    display: grid;
+    grid-template-columns: 1fr 1.55fr;
+    gap: 4px;
+    padding: 5px;
+    margin: 14px 14px 0;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+  }
+  .demoSwitch button {
+    padding: 5px;
+    line-height: 1.25;
+    font-size: 14px;
+    border-radius: 10px;
+  }
+  .demoSwitch button[aria-pressed="true"] {
+    color: var(--lime);
+    background: var(--tint);
+    font-weight: 650;
+  }
+  .demo .demoBody {
+    display: block;
+    min-height: 298px;
+    padding: 16px;
+  }
+  .demoBody .bridge,
+  .demoBody .cap,
+  .demoBody[data-bill="true"] .chat,
+  .demoBody[data-bill="false"] .paper {
+    display: none;
+  }
+  .demoBody .bubble {
+    min-height: 44px;
+    padding: 10px 12px;
+    gap: 6px;
+    border-radius: 14px 14px 14px 3px;
+    font-size: 14px;
+  }
+  .demoBody .bubble.seller {
+    border-radius: 14px 14px 3px 14px;
+  }
+  .demoBody .chat {
+    gap: 10px;
+  }
+  .demoBody .bubble small,
+  .demoBody .slip small,
+  .demoBody .slipId {
+    font-size: 11px;
+  }
+  .demoBody .slip {
+    font-size: 14px;
+    padding: 16px 16px 24px;
+    min-height: 0;
+    gap: 10px;
+  }
+  .demoBody .slip strong {
+    font-size: 18px;
+  }
+  .demoBody .billtotal strong {
+    font-size: 21px;
+  }
+  .demoBody .billtotal,
+  .demoBody .verify {
+    font-size: 14px;
+  }
+  .demoBody .verify,
+  .demoBody .billitem {
+    min-height: 44px;
+  }
+  .demoBody .billitem .hoodie {
+    display: block;
+  }
+  .demo .changeCue {
+    font-size: 14px;
+    padding: 0 16px 14px;
+    line-height: 1.5;
+  }
+  .demo .changeCue b {
+    font-size: 12px;
+  }
+  .demo .player .icon {
+    width: 40px;
+  }
+  .demo .player input {
+    min-width: 28px;
+  }
+  .demoFoot {
+    padding: 8px 10px;
+  }
+}
+@media screen and (max-width: 800px) and (prefers-reduced-motion: no-preference) {
+  .demoBody .paper,
+  .demoBody .chat,
+  .editor .panel:not(.hid) {
+    animation: nextWords 200ms ease-out;
+  }
+  .mobileTabs button:active,
+  .demoSwitch button:active {
+    scale: 0.95;
+  }
+}

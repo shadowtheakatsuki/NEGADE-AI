@@ -443,6 +443,10 @@ export function OrderPanel({
                     : bad()
                 }
               />
+              <small className="phoneQty">{t("Quantity", "ብዛት")}</small>
+              <small className="phonePrice">
+                {t("Unit price · ETB", "የአንዱ ዋጋ · ብር")}
+              </small>
               <div className="counter">
                 <button
                   disabled={stopped || l.qty === 1}
