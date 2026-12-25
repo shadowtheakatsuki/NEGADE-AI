@@ -52,7 +52,7 @@ export function HeroSurface({ children }: { children: ReactNode }) {
       if (!frame) frame = requestAnimationFrame(draw);
     };
     function move(e: PointerEvent) {
-      if (query.matches || (e.pointerType === "mouse" && e.buttons)) return;
+      if (query.matches || e.pointerType === "touch" || e.buttons) return;
       const box = surface.getBoundingClientRect();
       tx = (e.clientX - box.left) / box.width;
       ty = (e.clientY - box.top) / box.height;
@@ -66,6 +66,7 @@ export function HeroSurface({ children }: { children: ReactNode }) {
       schedule();
     }
     function leave() {
+      if (target === 0) return;
       target = 0;
       x.set(0);
       y.set(0);

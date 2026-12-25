@@ -1,6 +1,13 @@
 "use client";
+import { flyMessage } from "./flight";
 import Clarifier from "./clarifier";
-import { useState, useEffect, useRef, useSyncExternalStore } from "react";
+import {
+  useState,
+  useEffect,
+  useMemo,
+  useRef,
+  useSyncExternalStore,
+} from "react";
 import {
   ClipboardList,
   ReceiptText,
@@ -127,7 +134,7 @@ export default function Editor({
     [compare, against] = useState(-1),
     [tour, guide] = useState(-1);
   const root = useRef<HTMLDivElement>(null),
-    hist = replay(o.steps),
+    hist = useMemo(() => replay(o.steps), [o.steps]),
     r = hist[i] || empty(),
     s = o.steps[i],
     locked = i !== last || !!o.deducted;
@@ -512,6 +519,14 @@ export default function Editor({
       )}
       {compact && (
         <div className="mobileTabs">
+          <i
+            className="tabMarker"
+            aria-hidden="true"
+            style={{
+              transform:
+                "translateX(calc(" + (side ? tab + 1 : 0) + " * (100% + 2px)))",
+            }}
+          />
           <button
             aria-pressed={!side}
             className={!side ? "chosen" : ""}
@@ -679,7 +694,13 @@ export default function Editor({
                     const m = parse(
                       (seller ? "Seller: " : "Customer: ") + text,
                     )[0];
-                    add([m]);
+                    if (add([m]))
+                      flyMessage(
+                        e.currentTarget,
+                        compact
+                          ? ".mobileTabs .tabs button:first-child"
+                          : ".record .accent",
+                      );
                   }}
                 >
                   <input
@@ -688,7 +709,11 @@ export default function Editor({
                     value={text}
                     onChange={(e) => type(e.target.value)}
                   />
-                  <button aria-label="Add message" disabled={!text.trim()}>
+                  <button
+                    className="sendAction"
+                    aria-label="Add message"
+                    disabled={!text.trim()}
+                  >
                     <Send />
                   </button>
                 </form>

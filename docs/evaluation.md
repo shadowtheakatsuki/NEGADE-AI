@@ -71,3 +71,9 @@ The browser test intercepted the GPT endpoint and verified a redacted single lin
 The latest local production build passed 178 unit tests, 11 browser scenarios, lint, type checks and the local API checks. These include the 56 layout combinations. A separate 375-pixel check of nine pages in English and Amharic found no horizontal page overflow across the 18 combinations.
 
 The new Chromium touch test reproduces a switch tap 100 ms after a language change, reloads the selected palette and repeats the toggle inside the workspace. It checks the product editor at 320, 360, 375, 390, 430 and 768 pixels, then taps the quantity controls and opens the 1,600 ETB invoice. Test coverage uses simulated mobile screens. Physical devices, Safari and on-screen keyboards remain unverified.
+
+## Palette and interaction verification
+
+The updated local code passed 178 unit tests and 12 Chromium scenarios. After the final colour adjustments, the build and the palette, mobile, audit and 56-layout checks passed again. The palette test reads screenshot pixels at 375 and 1,280 pixels, including Chromium auto-darkening with the system preference set to dark at 375 pixels. It checks the dark background and button as well as ivory, teal, peach and white in light mode. A separate forced override with a light system preference still recoloured the page. A device-wide override may take precedence over the site.
+
+The additional scenario covers playback, paper-plane animation cleanup and reduced motion. A fresh chat about seven blue pens corrected to five at 35 ETB produced a 175 ETB invoice with zero verified and 175 ETB outstanding. This was a local parsing check. A live GPT connection attempt timed out. The session logo behaviour was tested against a simulated, source-checked reply only.

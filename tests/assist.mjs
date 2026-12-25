@@ -64,9 +64,11 @@ export async function assist(p, url) {
   await p.locator(".clarifier input[type=password]").fill("a".repeat(32));
   await p.locator(".clarifier input[type=checkbox]").check();
   assert.equal(requests.length, 0);
+  assert.equal(await p.locator(".gptMark").count(), 0);
   await send.click();
   const result = p.locator(".hintCard textarea");
   await result.waitFor();
+  assert.ok((await p.locator(".gptMark").count()) > 0);
   assert.match(await result.inputValue(), /How many/);
   assert.equal(await field.inputValue(), chat);
   assert.deepEqual(requests, [{ line: "Just two", consent: true }]);

@@ -23,3 +23,9 @@ GET /api/clarify returns availability based only on configuration. It does not c
 The server fixes the model to [GPT-5 nano](https://developers.openai.com/api/docs/models/gpt-5-nano), uses minimal reasoning, allows one 600-byte line, limits generated tokens to 384, disables tools and makes no automatic retries. At $0.05 per million input tokens and $0.40 per million output tokens, an illustrative 2,000 input tokens plus 384 output tokens costs about $0.000254. Actual usage varies. There is no charge from OpenAI for local parsing.
 
 The server reserves before contacting the provider. The counter stops model calls after 5,000 reservations, including provider errors. At the example size, 5,000 calls cost about $1.27. The counter has no automatic reset. Redis failures stop suggestions. Deleting, replacing or evicting the counter, moving to another database, starting a separate local ledger or losing the local folder resets or separates the count. Hosting, Redis, changes in pricing and other uses of the account are outside this estimate. The count cannot guarantee an account-wide dollar limit.
+
+## Check the connection
+
+From the repository root with Node 22.18 or later and OPENAI_API_KEY set in the environment, run `node scripts/check-gpt.mjs`. The script first checks a fictional mixed-language order and then sends only its fictional payment line. It uses the application server helper with a temporary in-process owner code. The provider step can incur one API charge. Pass `--local-only` to skip networking.
+
+A successful command tests the helper and key. It does not configure a deployment. The browser only adds the AI suffix to the logo after a source-checked reply in the current page session. A failed request or reload clears the suffix. Sample replays, local orders, an available configuration and the command-line diagnostic cannot turn the suffix on.

@@ -1,5 +1,6 @@
 "use client";
-import { useState, useEffect, useRef } from "react";
+import { flyMessage } from "./flight";
+import { useState, useEffect, useMemo, useRef } from "react";
 import {
   ArrowRight,
   ArrowUpRight,
@@ -296,9 +297,9 @@ function Demo({ index, pick }: { index: number; pick: (n: number) => void }) {
 }
 function ChatReplay({ index }: { index: number }) {
   const { t } = useApp(),
-    { steps } = demo(index),
+    { steps } = useMemo(() => demo(index), [index]),
     { i, jump, controls } = usePlayer(steps.length, index === 0 ? 2 : 1, true);
-  const states = replay(steps),
+  const states = useMemo(() => replay(steps), [steps]),
     r = states[i];
   const [bill, showBill] = useState(false);
   const [link, setLink] = useState<{
@@ -418,8 +419,11 @@ function Showcase() {
     [verify, setVerify] = useState(false),
     [proof, setProof] = useState(false),
     [q, choose] = useState("");
-  const { steps } = demo(idx),
-    r = current(steps),
+  const { steps, r } = useMemo(() => {
+      const messages = demo(idx).steps;
+      return { steps: messages, r: current(messages) };
+    }, [idx]),
+    playback = useMemo(() => replay(demo(0).steps), []),
     scenario = samples[idx],
     player = usePlayer(5, 2);
   const buttons = [
@@ -570,7 +574,7 @@ function Showcase() {
             <History size={19} />
             {t("Conversation replay", "ውይይቱን ያጫውቱ")}
           </h3>
-          {replay(demo(0).steps)[player.i].changes.map(label).join(" · ")}
+          {playback[player.i].changes.map(label).join(" · ")}
           {player.controls}
         </article>
         <article>
@@ -751,6 +755,18 @@ const prompts = [
   "Change everything to blue.",
   "አንዱን ቲሸርት ቀይ አድርገው",
 ];
+const exampleBase: Step = {
+  id: "base",
+  time: "",
+  origin: "local",
+  role: "Seller",
+  text: "3 black tees and a red cap, delivery 150",
+  actions: [
+    { type: "ADD_ITEM", item: "Black tee", qty: 3, amount: 60000 },
+    { type: "ADD_ITEM", item: "Red cap", qty: 1, amount: 30000 },
+    { type: "SET_DELIVERY", amount: 15000 },
+  ],
+};
 function Playground() {
   const { t, go, label } = useApp(),
     [input, set] = useState(""),
@@ -759,34 +775,26 @@ function Playground() {
     t("en", "am") === "am"
       ? ["ቀዩን ሰርዝ።", "ሁለት አድርገው።", "ራሴ እወስዳለሁ።", "ሁሉንም ሰማያዊ አድርገው።", prompts[4]]
       : prompts;
-  const base: Step = {
-    id: "base",
-    time: "",
-    origin: "local",
-    role: "Seller",
-    text: "3 black tees and a red cap, delivery 150",
-    actions: [
-      { type: "ADD_ITEM", item: "Black tee", qty: 3, amount: 60000 },
-      { type: "ADD_ITEM", item: "Red cap", qty: 1, amount: 30000 },
-      { type: "SET_DELIVERY", amount: 15000 },
-    ],
-  };
-  const r = current(
-    rules(
-      msg
-        ? [
-            base,
-            {
-              ...base,
-              id: "try",
-              role: "Customer",
-              origin: "pending",
-              text: msg,
-              actions: [],
-            },
-          ]
-        : [base],
-    ),
+  const r = useMemo(
+    () =>
+      current(
+        rules(
+          msg
+            ? [
+                exampleBase,
+                {
+                  ...exampleBase,
+                  id: "try",
+                  role: "Customer",
+                  origin: "pending",
+                  text: msg,
+                  actions: [],
+                },
+              ]
+            : [exampleBase],
+        ),
+      ),
+    [msg],
   );
   return (
     <section className="block split" id="playground">
@@ -818,6 +826,8 @@ function Playground() {
           onSubmit={(e) => {
             e.preventDefault();
             send(input);
+            if (input.trim())
+              flyMessage(e.currentTarget, "#playground .surface h3.accent");
           }}
         >
           <input
@@ -825,7 +835,7 @@ function Playground() {
             onChange={(e) => set(e.target.value)}
             placeholder={t("Type a correction", "እርማት ይጻፉ")}
           />
-          <button className="btn" aria-label="Apply">
+          <button className="btn sendAction" aria-label="Apply">
             <Send />
           </button>
         </form>

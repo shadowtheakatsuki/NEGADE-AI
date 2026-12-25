@@ -67,3 +67,11 @@ test("touch switching, review and invoice on mobile Chromium", async ({
   test.setTimeout(60000);
   await mobile(page, process.env.PREVIEW_URL || "http://localhost:3000");
 });
+
+import { palette } from "./palette.mjs";
+test("rendered light colours with auto-darkening and animated send controls", async ({
+  page,
+}) => {
+  test.setTimeout(80000);
+  await palette(page, process.env.PREVIEW_URL || "http://localhost:3000");
+});

@@ -71,7 +71,7 @@ export default function Clarifier({ chat }: { chat: string }) {
 }
 
 function Suggestion({ line, am }: { line: string; am: boolean }) {
-  const { t } = useApp();
+  const { t, setGptReady } = useApp();
   const [text, change] = useState(line);
   const [hint, setHint] = useState<Hint | null>(null);
   const [status, setStatus] = useState(0);
@@ -107,13 +107,16 @@ function Suggestion({ line, am }: { line: string; am: boolean }) {
         body: JSON.stringify({ line: text, consent: true }),
       });
       if (!r.ok) {
+        setGptReady(false);
         setStatus(r.status);
         return;
       }
       const result = checkHint(await r.json(), text);
+      setGptReady(!!result);
       setHint(result);
       setStatus(result ? 0 : 502);
     } catch {
+      setGptReady(false);
       setStatus(502);
     } finally {
       active.current = null;

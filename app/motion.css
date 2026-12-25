@@ -1,0 +1,215 @@
+/* Two halves of a play triangle separate into the pause bars. */
+.playGlyph {
+  position: relative;
+  display: block;
+  width: 16px;
+  height: 16px;
+  pointer-events: none;
+}
+.playGlyph i {
+  position: absolute;
+  inset: 0;
+  background: currentColor;
+  clip-path: polygon(20% 5%, 56% 25%, 56% 75%, 20% 95%);
+}
+.playGlyph i + i {
+  clip-path: polygon(55% 24%, 99% 49%, 99% 51%, 55% 76%);
+}
+.playGlyph[data-playing="true"] i {
+  clip-path: polygon(12% 6%, 38% 6%, 38% 94%, 12% 94%);
+}
+.playGlyph[data-playing="true"] i + i {
+  clip-path: polygon(62% 6%, 88% 6%, 88% 94%, 62% 94%);
+}
+
+.messageFlight {
+  pointer-events: none;
+  position: fixed;
+  z-index: 100;
+  color: var(--lime);
+  width: 0;
+  height: 0;
+}
+.messageFlight > * {
+  position: absolute;
+  border-radius: 50%;
+}
+.messageFlight svg {
+  background: var(--lime);
+  color: var(--bg);
+  width: 34px;
+  height: 34px;
+  padding: 7px;
+  margin: -17px;
+  box-shadow: 0 6px 16px -5px #0005;
+}
+.messageFlight i {
+  background: currentColor;
+  width: 7px;
+  height: 7px;
+  margin: -3.5px;
+}
+.messageFlight span {
+  width: 34px;
+  height: 34px;
+  margin: -17px;
+  border: 2px solid currentColor;
+}
+.compose .sendAction {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+}
+.compose .sendAction:enabled {
+  background: var(--lime);
+  color: var(--bg);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  :root {
+    --settle: cubic-bezier(0.2, 0.8, 0.23, 1);
+  }
+  .mobileTabs .tabMarker {
+    transition: transform 300ms var(--settle);
+  }
+  .landing section:target h2 {
+    animation: openSection 360ms var(--settle);
+  }
+  .playGlyph i {
+    transition: clip-path 260ms var(--settle);
+  }
+  .playGlyph,
+  .sendAction svg,
+  .player .icon svg,
+  .mobileTabs button svg,
+  .bottomNav button svg {
+    transition: transform 270ms var(--settle);
+  }
+  .play:active .playGlyph,
+  .player .icon:active svg {
+    transform: scale(0.75);
+  }
+  .sendAction:enabled:hover svg {
+    transform: translate(1px, -1px) rotate(6deg);
+  }
+  .sendAction:enabled:active svg {
+    transform: translate(3px, -3px) scale(0.8);
+  }
+  .compose .sendAction:enabled svg {
+    animation: readyToSend 300ms var(--settle);
+  }
+  .player .play {
+    position: relative;
+  }
+  .player .play::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    pointer-events: none;
+    border: 1px solid var(--lime);
+    opacity: 0;
+  }
+  .player .play[aria-label="Pause"]::before {
+    animation: playPulse 470ms ease-out;
+  }
+  .player button[aria-label="Replay"]:active svg {
+    transform: rotate(-120deg);
+  }
+  .player button[aria-label="Next"]:active svg {
+    transform: translateX(3px);
+  }
+  .player button[aria-label="Previous"]:active svg {
+    transform: translateX(-3px);
+  }
+  .mobileTabs button.chosen svg,
+  .bottomNav button.selected svg,
+  .desk aside nav .selected svg {
+    animation: selectSection 320ms var(--settle);
+  }
+  .desk .content > .screen,
+  .landing .pitch,
+  .landing .hero > .demo {
+    animation: openPage 310ms var(--settle);
+  }
+  .desk .recordBody > .stack,
+  .demoSwitch + .demoBody > .paper {
+    animation: openSection 245ms var(--settle);
+  }
+  .demoSwitch + .demoBody > .chat {
+    animation: openChat 245ms var(--settle);
+  }
+  dialog[open] {
+    animation: openSheet 265ms var(--settle);
+  }
+  dialog[open]::backdrop {
+    animation: dimBackdrop 180ms ease-out;
+  }
+  @keyframes openPage {
+    from {
+      opacity: 0.42;
+      translate: 0 10px;
+    }
+  }
+  @keyframes openSection {
+    from {
+      opacity: 0.5;
+      translate: 9px 0;
+    }
+  }
+  @keyframes openChat {
+    from {
+      opacity: 0.5;
+      translate: -9px 0;
+    }
+  }
+  @keyframes openSheet {
+    from {
+      opacity: 0.25;
+      translate: 0 18px;
+      scale: 0.99;
+    }
+  }
+  @keyframes dimBackdrop {
+    from {
+      opacity: 0;
+    }
+  }
+  @keyframes selectSection {
+    0% {
+      transform: scale(0.9);
+    }
+    52% {
+      transform: translateY(-2px) scale(1.13);
+    }
+  }
+  @keyframes readyToSend {
+    0% {
+      opacity: 0;
+      transform: translate(-5px, 5px) scale(0.6);
+    }
+    65% {
+      transform: translate(1px, -1px) scale(1.08);
+    }
+  }
+  @keyframes playPulse {
+    from {
+      opacity: 0.85;
+      transform: scale(0.8);
+    }
+    to {
+      opacity: 0;
+      transform: scale(1.52);
+    }
+  }
+}
+
+.brand .gptMark {
+  font-weight: 700;
+  letter-spacing: -0.025em;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .brand .gptMark {
+    animation: dimBackdrop 200ms ease-out;
+  }
+}

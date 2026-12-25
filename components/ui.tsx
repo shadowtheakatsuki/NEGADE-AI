@@ -22,8 +22,6 @@ import {
   Footprints,
   Utensils,
   ChevronRight,
-  Play,
-  Pause,
   SkipBack,
   SkipForward,
   RotateCcw,
@@ -34,6 +32,10 @@ import { animate, useReducedMotion } from "motion/react";
 export const App = createContext({
   am: false,
   light: false,
+  gptReady: false,
+  setGptReady: (available: boolean) => {
+    void available;
+  },
   t: (en: string, am: string) => en || am,
   toggle: (_button?: HTMLButtonElement) => {
     void _button;
@@ -54,7 +56,7 @@ export function useApp() {
   return { ...context, label: context.am ? describe : original };
 }
 export function Brand() {
-  const { go } = useApp();
+  const { go, gptReady, t } = useApp();
   return (
     <button className="brand" onClick={() => go("home")}>
       <svg width="36" height="36" viewBox="0 0 40 40">
@@ -65,7 +67,18 @@ export function Brand() {
         <path fill="var(--bg)" d="M10 26V9H15L25 19V9H30V26H25L15 16V26Z" />
         <path fill="#659428" d="M7 32H17L7 39Z" />
       </svg>
-      <span>NEGADÉ</span>
+      <span>
+        NEGADÉ
+        {gptReady && (
+          <b
+            className="gptMark"
+            title={t("GPT reply suggestions available", "የGPT የመልስ ሐሳቦች ይገኛሉ")}
+          >
+            {" "}
+            AI
+          </b>
+        )}
+      </span>
     </button>
   );
 }
@@ -234,8 +247,13 @@ export function Count({ value }: { value: number }) {
     prev = useRef(value),
     reduce = useReducedMotion();
   useEffect(() => {
+    if (prev.current === value || reduce) {
+      prev.current = value;
+      if (ref.current) ref.current.textContent = money(value);
+      return;
+    }
     const a = animate(prev.current, value, {
-      duration: reduce ? 0 : 0.42,
+      duration: 0.34,
       onUpdate: (n) => {
         if (ref.current) ref.current.textContent = money(Math.round(n));
       },
@@ -300,7 +318,10 @@ export function usePlayer(length: number, start = 0, auto = false) {
         className="play"
         onClick={toggle}
       >
-        {play ? <Pause /> : <Play />}
+        <span aria-hidden="true" className="playGlyph" data-playing={play}>
+          <i />
+          <i />
+        </span>
       </button>
       <button
         className="icon"

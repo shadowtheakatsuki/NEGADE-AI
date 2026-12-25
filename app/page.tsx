@@ -14,6 +14,7 @@ const place = () => location.pathname.slice(1) || "home";
 export default function Home() {
   const [am, lang] = useState(false),
     [light, mode] = useState(false),
+    [gptReady, setGptReady] = useState(false),
     [page, set] = useState("home"),
     [sample, example] = useState<number>(),
     [message, toast] = useState("");
@@ -138,10 +139,15 @@ export default function Home() {
           : "Offline · You can keep editing this order",
       );
     };
-    void import("@/components/desk").catch(() => {});
+    // Keep the first render clear and warm the workspace when the browser is idle.
+    const warm = () => {
+      void import("@/components/desk").catch(() => {});
+    };
+    const idle = window.requestIdleCallback?.(warm, { timeout: 1600 });
     window.addEventListener("popstate", sync);
     window.addEventListener("offline", offline);
     return () => {
+      if (idle !== undefined) window.cancelIdleCallback(idle);
       window.removeEventListener("popstate", sync);
       window.removeEventListener("offline", offline);
     };
@@ -149,6 +155,9 @@ export default function Home() {
   useEffect(() => {
     document.documentElement.lang = am ? "am" : "en";
     document.documentElement.dataset.theme = light ? "light" : "dark";
+    document
+      .querySelector('meta[name="theme-color"]')
+      ?.setAttribute("content", light ? "#fcf9f2" : "#090b0a");
   }, [am, light]);
   useEffect(() => {
     const id = setTimeout(() => toast(""), 4200);
@@ -175,6 +184,8 @@ export default function Home() {
         value={{
           am,
           light,
+          gptReady,
+          setGptReady,
           t: (en, a) => (am ? a : en),
           go,
           toast,

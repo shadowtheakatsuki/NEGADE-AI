@@ -1011,3 +1011,29 @@ pre {
     background: white !important;
   }
 }
+
+/* Keep review and settlement states distinct on the dark workspace. */
+[data-theme="dark"] .status[data-state="Draft"] {
+  color: var(--sub);
+  background: var(--high);
+  border-color: var(--line);
+}
+[data-theme="dark"] .status[data-state="Cancelled"] {
+  color: var(--red);
+  background: #401f24;
+  border-color: #ff85854d;
+}
+[data-theme="dark"] :is(.orderGuide, .status)[data-state="Needs review"],
+[data-theme="dark"] .review {
+  color: var(--warm);
+  background: #30241a;
+  border-color: #ffc1844d;
+}
+[data-theme="dark"] :is(.deltaReceipt, .msg.Seller) {
+  color: var(--green);
+  background: #12362f;
+  border-color: #64e0b045;
+}
+[data-theme="dark"] .messages {
+  background-color: #0f1917;
+}

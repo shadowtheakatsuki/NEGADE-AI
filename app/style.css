@@ -2,20 +2,20 @@
 @import "./desk.css";
 :root {
   --bg: #090b0a;
-  --bg2: #0e1210;
-  --surface: #121714;
-  --high: #18201b;
-  --lime: #b8f36b;
-  --hover: #c9fa89;
-  --green: #41d69a;
-  --warm: #f2b66d;
+  --bg2: #101a18;
+  --surface: #14211e;
+  --high: #20332e;
+  --lime: #b2ee79;
+  --hover: #c7f898;
+  --green: #64e0b0;
+  --warm: #ffc184;
   --text: #f3f6f2;
-  --sub: #abb6ad;
-  --muted: #919e94;
-  --line: #ffffff19;
+  --sub: #c0cfc9;
+  --muted: #a4b7b0;
+  --line: #b9daca29;
   --red: #ff8585;
   --blue: #96bbff;
-  --tint: #b8f36b11;
+  --tint: #a4ec7919;
   --shadow: 0 24px 68px #0005;
   --display:
     "Space Grotesk Variable", "Noto Sans Ethiopic Variable", sans-serif;
@@ -27,6 +27,7 @@
   min-width: 0;
 }
 html {
+  background-color: var(--bg);
   scroll-behavior: smooth;
   scroll-padding-top: 100px;
 }
@@ -351,7 +352,7 @@ article {
   overflow: hidden;
   background: radial-gradient(
     ellipse 46% 64% at 77% 48%,
-    #6caa4119,
+    #218d7440,
     transparent
   );
 }
@@ -448,8 +449,8 @@ article {
 .demo {
   border-radius: 22px;
   box-shadow:
-    0 0 0 7px #96ca7607,
-    0 0 0 8px #b6cfa314,
+    0 0 0 7px #6ed5b509,
+    0 0 0 8px #8ed6bb20,
     var(--shadow),
     inset 0 1px #ffffff0d;
   background: linear-gradient(145deg, var(--high), var(--bg2) 68%);
@@ -557,8 +558,8 @@ article {
 }
 .bubble.seller {
   align-self: flex-end;
-  background: color-mix(in srgb, var(--lime) 16%, var(--surface));
-  border-color: #b8f36b22;
+  background: color-mix(in srgb, var(--green) 15%, var(--surface));
+  border-color: color-mix(in srgb, var(--green) 23%, transparent);
   border-radius: 13px 13px 3px 13px;
 }
 .seller small {
@@ -608,7 +609,7 @@ article {
   box-shadow: 0 0 18px #b8f36b15;
 }
 .slip {
-  background: linear-gradient(110deg, #f4f4ec, #f8f9f5);
+  background: linear-gradient(120deg, #f2f5ee, #faf7ee);
   color: #1a231b;
   box-shadow: 0 10px 28px #0003;
   padding: 17px 7% 24px;
