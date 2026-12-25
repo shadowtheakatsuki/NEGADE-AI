@@ -12,32 +12,33 @@
     "e2e": "playwright test"
   },
   "dependencies": {
+    "@fontsource-variable/geist": "^5",
+    "@fontsource-variable/geist-mono": "^5",
+    "@fontsource-variable/noto-sans-ethiopic": "^5",
+    "@fontsource-variable/space-grotesk": "^5",
+    "@vercel/blob": "^3.0.1",
+    "jspdf": "^4",
+    "lucide-react": "^0.577.0",
+    "motion": "^12",
     "next": "^16.0.0",
     "react": "^19.2.0",
     "react-dom": "^19.2.0",
-    "motion": "^12",
-    "lucide-react": "^0.577.0",
-    "recharts": "^3",
     "react-is": "^19.2.0",
-    "zod": "^4",
-    "@fontsource-variable/geist": "^5",
-    "@fontsource-variable/geist-mono": "^5",
-    "@fontsource-variable/space-grotesk": "^5",
-    "@fontsource-variable/noto-sans-ethiopic": "^5",
-    "jspdf": "^4",
-    "sharp": "^0.34.5"
+    "recharts": "^3",
+    "sharp": "^0.34.5",
+    "zod": "^4"
   },
   "devDependencies": {
-    "typescript": "^5.9",
+    "@playwright/test": "^1",
+    "@tailwindcss/postcss": "^4",
     "@types/node": "^22",
     "@types/react": "^19",
     "@types/react-dom": "^19",
-    "tailwindcss": "^4",
-    "@tailwindcss/postcss": "^4",
     "eslint": "^9",
     "eslint-config-next": "^16",
+    "prettier": "^3",
+    "tailwindcss": "^4",
     "tsx": "^4",
-    "@playwright/test": "^1",
-    "prettier": "^3"
+    "typescript": "^5.9"
   }
 }

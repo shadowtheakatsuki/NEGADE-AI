@@ -342,6 +342,56 @@
   }
 }
 
+.aiExample .wrap {
+  gap: 6px;
+}
+.aiExample .chip {
+  flex: 1;
+  padding-inline: 5px;
+}
+.aiExample .chip[aria-pressed="true"] {
+  background: var(--tint);
+  border-color: var(--lime);
+  color: var(--lime);
+}
+.aiExample blockquote {
+  margin-top: 6px;
+  font: 650 clamp(20px, 2vw, 28px)/1.5 var(--display);
+}
+.aiExample mark {
+  color: var(--lime);
+  background: var(--tint);
+  border-radius: 5px;
+  padding: 0 3px;
+}
+.aiExample textarea {
+  display: block;
+  width: 100%;
+  margin-top: 7px;
+}
+.aiExample small,
+.videoNext small {
+  color: var(--sub);
+}
+.videoNext {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 4px 16px;
+  padding: 8px 18px;
+}
+.videoNext small {
+  flex: 1 1 260px;
+}
+@media (max-width: 480px) {
+  #ai .aiExample {
+    padding: 16px;
+  }
+  #ai .chip {
+    font-size: 12px;
+  }
+}
 .demoLinks {
   display: flex;
   align-items: center;
@@ -367,7 +417,7 @@
   background: color-mix(in srgb, var(--lime) 16%, var(--bg2));
 }
 dialog:has(.demoVideo) {
-  width: min(94vw, 1120px, (100dvh - 108px) * 16 / 9);
+  width: min(94vw, 1120px, max(300px, (100dvh - 164px) * 16 / 9));
   max-height: 96dvh;
   margin: auto;
   border-radius: 18px;

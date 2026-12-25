@@ -9,10 +9,11 @@ import "./check.css";
 import "./light.css";
 import "./mobile.css";
 import "./motion.css";
+import "./access.css";
 export const metadata = {
-  title: "NEGADÉ · ነጋዴ — Chat orders and invoices",
+  title: "NEGADÉ AI · ነጋዴ AI — Chat orders and invoices",
   description:
-    "Turn English and Amharic customer chats into traceable orders and invoices in Ethiopian birr.",
+    "Turn English and Amharic chats into orders and invoices in birr. Explore how AI highlights unclear messages and suggests questions for customers.",
 };
 export default function Layout({ children }: { children: React.ReactNode }) {
   return (

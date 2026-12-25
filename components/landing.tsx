@@ -24,7 +24,7 @@ import {
   Minus,
   RotateCcw,
   Download,
-  GitBranch,
+  LogIn,
   Languages,
   History,
   PackageCheck,
@@ -33,6 +33,8 @@ import {
   TextSearch,
   WalletCards,
 } from "lucide-react";
+import AiDemo from "./ai-demo";
+import { AiMode, SignOut } from "./clarifier";
 import QuickCheck from "./quick-check";
 import { HeroSurface, FeatureGrid } from "./motion";
 import { motion, AnimatePresence } from "motion/react";
@@ -888,7 +890,7 @@ function VideoDemo() {
   const { t } = useApp();
   const [open, setOpen] = useState(false);
   const video = useRef<HTMLVideoElement>(null);
-  const title = t("NEGADÉ in 30 seconds", "ነጋዴ በ30 ሰከንድ");
+  const title = t("NEGADÉ AI · Chat to invoice", "ነጋዴ AI · ከውይይት ወደ ደረሰኝ");
 
   return (
     <>
@@ -926,6 +928,17 @@ function VideoDemo() {
           >
             <a href="/negade-demo-v2.mp4">{title}</a>
           </video>
+          <div className="videoNext">
+            <small>
+              {t(
+                "The video shows local order rules. Next, see how GPT spots a payment claim.",
+                "ቪዲዮው ትዕዛዝ በመሣሪያዎ ላይ እንዴት እንደሚዘጋጅ ያሳያል። GPT የክፍያ መልእክትን እንዴት እንደሚለይ ይመልከቱ።",
+              )}
+            </small>
+            <a href="#ai" className="link" onClick={() => setOpen(false)}>
+              {t("See AI replies", "የAI መልስ ይመልከቱ")} <ArrowRight size={16} />
+            </a>
+          </div>
         </Modal>
       )}
     </>
@@ -933,7 +946,7 @@ function VideoDemo() {
 }
 
 export default function Landing() {
-  const { go, t } = useApp(),
+  const { go, t, judge } = useApp(),
     [idx, pick] = useState(0),
     [menu, show] = useState(false),
     [live, setLive] = useState(false),
@@ -970,9 +983,12 @@ export default function Landing() {
           <nav>{nav}</nav>
           <div className="row">
             <Switches />
-            {git && (
-              <a href={git} className="gitLink" aria-label="GitHub">
-                <GitBranch />
+            {judge ? (
+              <SignOut className="accessLink" />
+            ) : (
+              <a href="/login" className="accessLink">
+                <LogIn aria-hidden />
+                {t("Log in", "ይግቡ")}
               </a>
             )}
             {cta}
@@ -987,9 +1003,16 @@ export default function Landing() {
         </div>
       </header>
       {menu && (
-        <Modal title="NEGADÉ · ነጋዴ" close={() => show(false)}>
+        <Modal title="NEGADÉ AI · ነጋዴ" close={() => show(false)}>
           <div className="stack" onClick={() => show(false)}>
             {nav}
+            {judge ? (
+              <SignOut />
+            ) : (
+              <a href="/login">
+                {t("Judge login & demos", "የዳኞች መግቢያና ምሳሌዎች")}
+              </a>
+            )}
             {cta}
           </div>
         </Modal>
@@ -1017,8 +1040,8 @@ export default function Landing() {
             </h1>
             <p>
               {t(
-                "Paste a customer chat in English or Amharic. NEGADÉ finds the items, quantities and prices. Check the order, then download the invoice.",
-                "የደንበኛዎን ውይይት በአማርኛ ወይም በእንግሊዝኛ ይለጥፉ። ነጋዴ ምርቶቹን፣ ብዛቱንና ዋጋውን ይለያል። ትዕዛዙን ይከልሱ፣ ደረሰኙን ያውርዱ።",
+                "Turn English and Amharic messages into orders and invoices. When a detail is unclear, AI can highlight the exact words and help you ask the right question.",
+                "የአማርኛና የእንግሊዝኛ መልእክቶችን ወደ ትዕዛዝና ደረሰኝ ይቀይሩ። መልእክቱ ግልጽ ካልሆነ AI ቃላቱን ለይቶ ተገቢውን ጥያቄ እንዲጠይቁ ይረዳዎታል።",
               )}
             </p>
             <div className="actions">
@@ -1032,6 +1055,17 @@ export default function Landing() {
               </button>
             </div>
             <div className="demoLinks">
+              {judge && (
+                <AiMode
+                  chat={samples[idx].rows
+                    .map((row) => row.role + ": " + row.text)
+                    .join("\n")}
+                />
+              )}
+              <a className="watchDemo" href="#ai">
+                <Sparkles aria-hidden />
+                {t("Try AI replies", "የAI መልስ ይሞክሩ")}
+              </a>
               <VideoDemo />
               <button
                 type="button"
@@ -1066,6 +1100,7 @@ export default function Landing() {
         </b>
       </div>
       <div className="containerX">
+        <AiDemo />
         <QuickCheck />
         <Showcase />
         <Playground />
@@ -1081,10 +1116,13 @@ export default function Landing() {
           <div>
             {[
               [
-                t("What if a message is unclear?", "መልእክት ግልጽ ካልሆነ?"),
                 t(
-                  "Review the source message and choose a correction. Only you confirm the order.",
-                  "ምንጩን ይመልከቱና ያርሙ። ትዕዛዙን የሚያረጋግጡት እርስዎ ነዎት።",
+                  "How does the AI reply helper work?",
+                  "የAI መልስ ረዳቱ እንዴት ይሠራል?",
+                ),
+                t(
+                  "Judges can open AI Mode. Owners can open Analyze chat with GPT in Paste my chat. GPT reviews the conversation, tracks corrections and drafts a reply about the latest order. You decide what to copy.",
+                  "ዳኞች የAI ሁነታን፣ ባለቤቶች ደግሞ ውይይት መለጠፊያውን ይክፈቱ። GPT ውይይቱን ይተነትናል፣ ለውጦችን ይለያል፣ የመልስ ሐሳብም ያቀርባል።",
                 ),
               ],
               [
@@ -1100,14 +1138,14 @@ export default function Landing() {
               [
                 t("Where does my data go?", "መረጃዬ የት ይቀመጣል?"),
                 t(
-                  "Your chat is processed in this browser. Your orders stay here until you clear them or export a copy. No messaging accounts are linked.",
-                  "ውይይቱ በአሳሽዎ ውስጥ ይተነተናል። ትዕዛዞች በዚህ አሳሽ ይቀመጣሉ። የመልዕክት መለያዎችዎ አይገናኙም።",
+                  "Your browser builds orders locally. Analyze with AI sends the entire chat shown in the text box through our server to OpenAI with your permission. Remove private details first.",
+                  "ትዕዛዙ በአሳሽዎ ውስጥ ይዘጋጃል። በAI ሲተነትኑ ሙሉ ውይይቱ በፈቃድዎ በአገልጋያችን በኩል ወደ OpenAI ይላካል። የግል መረጃን ያስወግዱ።",
                 ),
               ],
               [
                 t("Who calculates the totals?", "ድምሩን ማን ያሰላል?"),
                 t(
-                  "NEGADÉ calculates prices in santim. You can replay each change and click a price to see who quoted it.",
+                  "Local rules calculate totals in santim. GPT cannot change an order or verify a payment. You can replay each change and click a price to see who quoted it.",
                   "ስሌቱ በሳንቲም በፕሮግራም ይከናወናል።",
                 ),
               ],
@@ -1140,7 +1178,7 @@ export default function Landing() {
           </div>
           <div className="between wrap">
             <small>
-              ነጋዴ · {t("Built by Nahom Tesfaye", "በናሆም ተስፋዬ የተሰራ")} · AIGen
+              ነጋዴ AI · {t("Built by Nahom Tesfaye", "በናሆም ተስፋዬ የተሰራ")} · AIGen
               Hackathon 2026
             </small>
             <button onClick={() => go("docs")}>

@@ -4,7 +4,7 @@ import { samples } from "@/lib/samples";
 import { useApp } from "./ui";
 import { Copy, Download, Printer, Share2 } from "lucide-react";
 export const defaults = {
-  store: "NEGADÉ · ነጋዴ",
+  store: "NEGADÉ AI · ነጋዴ",
   contact: "",
   logo: "",
   accent: "#497417",

@@ -81,7 +81,7 @@ export default function Lab() {
       const result: Result = {
         index: i,
         elapsed: 0,
-        model: "NEGADÉ · local rules",
+        model: "NEGADÉ AI · local rules",
         date: new Date().toISOString(),
       };
       try {
@@ -103,9 +103,11 @@ export default function Lab() {
     <div className="stack screen lab">
       <div className="eyebrow">
         <FlaskConical size={16} />
-        NEGADÉ / {t("Evaluation lab", "የግምገማ ማዕከል")}
+        NEGADÉ AI / {t("Evaluation lab", "የግምገማ ማዕከል")}
       </div>
-      <h2>{t("How well does NEGADÉ understand?", "ነጋዴ ምን ያህል ይረዳል?")}</h2>
+      <h2>
+        {t("How well do the order rules work?", "የትዕዛዝ ደንቦቹ ምን ያህል ይሠራሉ?")}
+      </h2>
       <p>
         {t(
           "Test the same local rules used in the workspace against 50 written examples. Scores apply only to these examples. Try a timed task to compare your own results.",

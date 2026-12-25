@@ -452,7 +452,7 @@ export function Preferences({
         <b className="accent">{t("On this device", "በመሣሪያዎ ላይ")}</b>
         <p>
           {t(
-            "Paste English, Amharic or mixed text. Label seller replies so NEGADÉ can match prices to products. Review any flagged message before sending the invoice.",
+            "Paste English, Amharic or mixed text. Label seller replies so NEGADÉ AI can match prices to products. Review any flagged message before sending the invoice.",
             "ውይይቱን በአማርኛ፣ በእንግሊዝኛ ወይም በሁለቱም ይለጥፉ። ዋጋዎቹ ከምርቶቹ ጋር እንዲዛመዱ የሻጩን መልዕክቶች ለይተው ይጻፉ። ደረሰኙን ከመላክዎ በፊት ማስጠንቀቂያዎቹን ይከልሱ።",
           )}
         </p>
@@ -492,7 +492,7 @@ export function Help() {
         <h3>02 · {t("Order privacy", "የትዕዛዝ ግላዊነት")}</h3>
         <p>
           {t(
-            "Your chats, orders and settings stay in this browser. Anyone with access to this browser profile can read them. Export your records before clearing browser data. Sample orders are temporary.",
+            "Orders and settings stay in this browser. Anyone using this profile can read them. Export your records before clearing browser data. Sample orders are temporary.",
             "ውይይቶች፣ ትዕዛዞችና ቅንብሮች በዚህ አሳሽ ላይ ይቀመጣሉ። አሳሹን የሚጠቀም ሰው ሊያነባቸው ይችላል። የአሳሹን ውሂብ ከመሰረዝዎ በፊት መዝገቦቹን ያውርዱ። ምሳሌዎች ጊዜያዊ ናቸው።",
           )}
         </p>
@@ -501,6 +501,13 @@ export function Help() {
           {t(
             "Amounts use integer santim. Verify transfers independently. Record payment before deducting stock, which locks the order. Invoice summaries are not certified tax documents.",
             "ስሌቱ በሳንቲም ይሰራል። ክፍያው ሂሳብዎ ውስጥ መግባቱን ያረጋግጡ። የክምችት ቅነሳ ትዕዛዙን ስለሚቆልፍ ክፍያውን ቀድመው ይመዝግቡ። ደረሰኙ የተረጋገጠ የግብር ሰነድ አይደለም።",
+          )}
+        </p>
+        <h3>04 · {t("AI replies", "የAI መልሶች")}</h3>
+        <p>
+          {t(
+            "Remove private details, then use Analyze with AI to share the full chat with OpenAI. Review the order summary and edit the suggested reply before copying it. Only you can change the order.",
+            "የግል መረጃን ያስወግዱ። በAI ሲተነትኑ ሙሉ ውይይቱ ወደ OpenAI ይላካል። ማጠቃለያውን ይከልሱ፣ መልሱንም ከመቅዳትዎ በፊት ያርሙ።",
           )}
         </p>
         <h3>{t("Shortcuts", "አቋራጮች")}</h3>

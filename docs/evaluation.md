@@ -77,3 +77,20 @@ The new Chromium touch test reproduces a switch tap 100 ms after a language chan
 The updated local code passed 178 unit tests and 12 Chromium scenarios. After the final colour adjustments, the build and the palette, mobile, audit and 56-layout checks passed again. The palette test reads screenshot pixels at 375 and 1,280 pixels, including Chromium auto-darkening with the system preference set to dark at 375 pixels. It checks the dark background and button as well as ivory, teal, peach and white in light mode. A separate forced override with a light system preference still recoloured the page. A device-wide override may take precedence over the site.
 
 The additional scenario covers playback, paper-plane animation cleanup and reduced motion. A fresh chat about seven blue pens corrected to five at 35 ETB produced a 175 ETB invoice with zero verified and 175 ETB outstanding. This was a local parsing check. A live GPT connection attempt timed out. The session logo behaviour was tested against a simulated, source-checked reply only.
+
+## Live GPT check on December 25, 2026
+
+The local server helper received a model availability error for GPT-5 nano. The first GPT-6 Luna response passed schema and quote validation but failed the payment classification check. After the instructions distinguished payment claims from prices, the helper classified the fictional line "I paid 175 birr." as payment and quoted "I paid". The local calculation kept all 175 ETB outstanding. This single example checks connectivity and response handling. It does not measure overall accuracy or test the deployed site.
+
+## Full conversation analysis and judge access
+
+The deployed app now reads the whole conversation with consent. Two fictional orders tested whether GPT would use corrections from earlier messages when drafting a reply.
+
+| Chat | Result |
+| --- | --- |
+| Handbags | Replacing one black bag with beige left three bags. The final location was Megenagna around 3 PM. The app calculated 4,650 ETB including delivery and an estimated 2,650 ETB balance after the reported transfer. The first run missed the absent phone number. After a delivery check was added, the next run asked which number the courier should call. |
+| Hoodies | Changing one of three black hoodies to white left two black and one white. Pickup removed the need for a delivery fee. The reply asked when the buyer would collect the order. |
+
+The merchant still verifies funds independently. These two examples check specific behavior and cannot establish general accuracy.
+
+All 184 automated tests passed. Browser checks covered judge sign-in, the shared workspace, consent, editing a chat, retries and sign-out. A counter test simulated an exhausted browser, verified that it received 10 fresh attempts and checked that subsequent attempts still counted toward the shared pool.

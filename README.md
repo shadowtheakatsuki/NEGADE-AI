@@ -1,16 +1,16 @@
-![NEGADÉ wordmark and tagline](docs/banner.svg)
+![NEGADÉ AI wordmark and tagline](docs/banner.svg)
 
-# NEGADÉ · ነጋዴ
+# NEGADÉ AI · ነጋዴ
 
-**From conversation to commerce.** Turn a changing customer chat into a draft you can check before invoicing.
+**Turn a chat into an order.** NEGADÉ AI follows changes across an English, Amharic or mixed-language conversation. AI Mode summarizes the latest order, flags missing details and drafts a reply. The merchant verifies payments and approves the invoice.
 
 AIGen Hackathon 2026 · Ethiopia · Local Business & Commerce
 
 Built by **Nahom Tesfaye**
 
-**[Open the live app](https://negade-ai.vercel.app)** · [Try a prepared order](https://negade-ai.vercel.app/workspace?demo=0) · [Paste a conversation](https://negade-ai.vercel.app/paste?new=1) · [Run the evaluation](https://negade-ai.vercel.app/evaluation)
+**[Open the live app](https://negade-ai.vercel.app)** · [Judge login and demo access](https://negade-ai.vercel.app/login) · [Explore AI replies](https://negade-ai.vercel.app/#ai) · [Try a prepared order](https://negade-ai.vercel.app/workspace?demo=0) · [Paste a conversation](https://negade-ai.vercel.app/paste?new=1) · [Run the evaluation](https://negade-ai.vercel.app/evaluation)
 
-ነጋዴ በአማርኛና በእንግሊዝኛ የተጻፉ የደንበኞችን መልዕክቶች ወደ ትዕዛዝና ደረሰኝ ይቀይራል። [የልብስ ሱቁን ምሳሌ ይክፈቱ](https://negade-ai.vercel.app/workspace?demo=0&lang=am&theme=dark)። የዋጋውን ምንጭ ለማየት ዋጋውን ይጫኑ። ደንበኛው ገንዘብ እንደላከ ሲገልጽ ክፍያው የሚመዘገበው ነጋዴው ካረጋገጠ በኋላ ነው።
+ነጋዴ AI በአማርኛና በእንግሊዝኛ የተጻፉ የደንበኞችን መልዕክቶች ወደ ትዕዛዝና ደረሰኝ ይቀይራል። [የልብስ ሱቁን ምሳሌ ይክፈቱ](https://negade-ai.vercel.app/workspace?demo=0&lang=am&theme=dark)። የዋጋውን ምንጭ ለማየት ዋጋውን ይጫኑ። ደንበኛው ገንዘብ እንደላከ ሲገልጽ ክፍያው የሚመዘገበው ነጋዴው ካረጋገጠ በኋላ ነው።
 
 | Interface | Dark | Light |
 | --- | --- | --- |
@@ -21,7 +21,7 @@ Built by **Nahom Tesfaye**
 
 An order in a Telegram or WhatsApp thread can change several times. A buyer swaps a colour, changes delivery to pickup and sends a payment claim in Amharic. A merchant still needs to know what to pack, what to charge and what actually arrived in the account.
 
-NEGADÉ reconstructs an editable order from those messages, keeping the source beside the amount. English, Amharic and mixed chat are supported. Import is manual, with no linked messaging accounts.
+NEGADÉ AI reconstructs an editable order from those messages, keeping the source beside the amount. English, Amharic and mixed chat are supported. Import is manual, with no linked messaging accounts.
 
 ## Turn a chat into an invoice
 
@@ -88,9 +88,23 @@ Use one message per line. Label prices and fees with **Seller:** or **ሻጭ:**.
 
 Choose a product to resolve an unclear quantity or quoted unit price. Select a highlighted message to see its source. Edit a line or enter the correct product and amount manually when wording is unfamiliar. Dismiss a request only after confirming it needs no further action.
 
-## Optional reply suggestions
+## Full conversation analysis
 
-In **Paste my chat**, enter the conversation and open **Suggest a reply with GPT**. A configured owner can select and redact one line, authorise a single request and review an editable question in English or Amharic. Creating orders, approving prices and verifying payment remain local. See [setup and cost limits](docs/gpt.md).
+Judges can open **AI Mode** and owners can open **Analyze chat with GPT** in **Paste my chat**. Remove sensitive details, confirm permission to share the full conversation with OpenAI and select **Analyze with AI**. Review the order summary, estimated balance and editable reply. Creating orders, approving prices and verifying payment remain local. See [setup and cost limits](docs/gpt.md).
+
+## Five-day development timeline
+
+This five-day plan groups completed work by milestone. The repository records commits on 24–25 December 2026.
+
+| Day | Goal | What changed |
+| --- | --- | --- |
+| 1 | Understand the merchant’s problem | Mapped how an order changes in an Ethiopian shop’s chat. Used bilingual examples to define what the merchant needs to see, from a corrected quantity to the difference between a reported transfer and a verified payment. |
+| 2 | Build the order and invoice | Built an editable order with prices linked to the seller’s messages. Added step-by-step replay, totals calculated in santim and downloadable PDF invoices. |
+| 3 | Make the workflow easy to try | Expanded the demo to eight shops, added English and Amharic views, and improved mobile controls, light and dark themes, inventory and sales summaries. |
+| 4 | Give the AI the full conversation | Replaced single-message classification and fixed replies with GPT analysis of the whole chat. The merchant can review substitutions, cancellations, payment claims and delivery changes, then edit a suggested reply. |
+| 5 | Test and publish for judges | Deployed to Vercel, added shared-key Judge Mode and kept the public demos available. Ran 184 automated tests and checked two fictional chats with live GPT. A missed phone number in the handbag example led to an extra delivery check. |
+
+**Try the final milestone.** Open [Judge Mode](https://negade-ai.vercel.app/login) with the key provided separately. Find **AI Mode** on the homepage or in the workspace, review a fictional conversation, confirm permission to share it and choose **Analyze with AI**. [See the test results](docs/evaluation.md#full-conversation-analysis-and-judge-access).
 
 ## Run locally
 

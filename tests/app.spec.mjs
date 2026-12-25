@@ -6,6 +6,12 @@ import { examples } from "./examples.mjs";
 import { motionChecks } from "./motion.mjs";
 import { interactions } from "./interactions.mjs";
 import { test } from "@playwright/test";
+import { judge } from "./judge.mjs";
+test("private judge login, consent, quota, sign out and public demo", async ({
+  page,
+}) => {
+  await judge(page, process.env.PREVIEW_URL || "http://localhost:3000");
+});
 import { layout } from "./layout.mjs";
 import { workflow } from "./workflow.mjs";
 test("shared locales, sample review and browser-only processing", async ({

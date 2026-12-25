@@ -6,7 +6,7 @@ import assert from "node:assert/strict";
 // Node resolves the extensionless imports used by Next in the two server modules.
 registerHooks({
   resolve(id, context, next) {
-    if (id === "./clarify" || id === "./engine")
+    if (id === "./clarify" || id === "./engine" || id === "./judge-server")
       return next(id + ".ts", context);
     return next(id, context);
   },
@@ -14,7 +14,7 @@ registerHooks({
 const { parse, current } = await import("../lib/engine.ts");
 const { rules } = await import("../lib/rules.ts");
 const { clarify } = await import("../lib/clarify-server.ts");
-const { questions } = await import("../lib/clarify.ts");
+const { estimates } = await import("../lib/clarify.ts");
 const line = "I paid 175 birr.";
 const chat = [
   "Customer: I need seven blue pens.",
@@ -35,7 +35,7 @@ if (process.argv.includes("--local-only")) {
   console.error("GPT unavailable. Set OPENAI_API_KEY in your own environment.");
   process.exitCode = 1;
 } else {
-  const body = JSON.stringify({ line, consent: true });
+  const body = JSON.stringify({ chat, lang: "en", consent: true });
   const code = randomBytes(32).toString("hex");
   const env = {
     ...process.env,
@@ -52,23 +52,13 @@ if (process.argv.includes("--local-only")) {
     body,
   });
   console.log(
-    "Checking GPT-5 nano with one fictional line. One paid request at most.",
+    "Checking GPT-6 Luna with a fictional conversation. One paid request at most.",
   );
   const reply = await clarify(request, env);
   const result = await reply.json();
-  if (
-    reply.ok &&
-    result.topic === "payment" &&
-    result.quote?.trim() &&
-    line.includes(result.quote)
-  ) {
-    console.log("GPT PASS · quoted", JSON.stringify(result.quote));
-    console.log(questions.payment[0]);
-    console.log(
-      "The server helper passed. A hosted deployment needs its own configuration.",
-    );
-  } else {
-    console.error("GPT did not pass. Server status", reply.status);
-    process.exitCode = 1;
-  }
+  if (!reply.ok) throw Error("GPT did not pass. Server status " + reply.status);
+  assert.equal(result.items[0].quantity, 5);
+  assert.equal(result.reportedPaid, 175);
+  assert.equal(estimates(result).subtotal, 17500);
+  console.log("GPT PASS", JSON.stringify(result));
 }

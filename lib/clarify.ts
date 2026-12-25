@@ -1,50 +1,130 @@
-// Static questions prevent model text from authorising financial changes.
-export const questions = {
-  quantity: ["How many of each item should I prepare?", "ከእያንዳንዱ ዕቃ ስንት ላዘጋጅ?"],
-  variant: [
-    "Which item, colour and size would you like?",
-    "የትኛውን ዕቃ፣ ቀለም እና መጠን ይፈልጋሉ?",
-  ],
-  price: [
-    "Which item is that price for, and is it per item or for the whole order?",
-    "ዋጋው ለየትኛው ዕቃ ነው? ለአንዱ ወይስ ለጠቅላላ ትዕዛዙ?",
-  ],
-  payment: [
-    "Which order is this payment for? I will check my account before confirming.",
-    "ክፍያው ለየትኛው ትዕዛዝ ነው? ከማረጋገጤ በፊት ሂሳቤን እመለከታለሁ።",
-  ],
-  delivery: [
-    "Will you collect the order or would you like delivery?",
-    "ትዕዛዙን ራስዎ ይወስዳሉ ወይስ እንላክልዎ?",
-  ],
-  cancellation: [
-    "Should I cancel the whole order or just one item?",
-    "ሙሉ ትዕዛዙን ወይስ አንድ ዕቃ ብቻ ልሰርዝ?",
-  ],
-  unclear: [
-    "What would you like me to change in the order?",
-    "በትዕዛዙ ላይ ምን እንድቀይር ይፈልጋሉ?",
-  ],
-} as const;
-export type Hint = { topic: keyof typeof questions; quote: string };
-export function supportedLine(text: string) {
+export const maxChat = 8000;
+export function supportedChat(text: string) {
   return (
     !!text.trim() &&
-    !/sk-[A-Za-z0-9_-]{16,}/.test(text) &&
-    !/[\r\n\u2028\u2029]/.test(text) &&
-    new TextEncoder().encode(text).length <= 600
+    text.length <= maxChat &&
+    !/sk-[a-zA-Z0-9_-]{16,}/.test(text)
   );
 }
-export function checkHint(value: unknown, line: string): Hint | null {
-  if (!value || typeof value !== "object") return null;
-  const { topic, quote } = value as Hint;
+type ChatItem = {
+  name: string;
+  quantity: number | null;
+  unitPrice: number | null;
+};
+export type Analysis = {
+  customer: string;
+  items: ChatItem[];
+  delivery: string;
+  deliveryFee: number | null;
+  adjustment: number | null;
+  quotedTotal: number | null;
+  reportedPaid: number | null;
+  paymentNote: string;
+  changes: string[];
+  missing: string[];
+  reply: string;
+};
+
+function short(x: unknown): x is string {
+  return typeof x === "string" && x.length <= 700;
+}
+function money(x: unknown, signed = false) {
+  return (
+    x === null ||
+    (typeof x === "number" &&
+      Number.isFinite(x) &&
+      (signed || x >= 0) &&
+      Math.abs(x) <= 1e9 &&
+      Math.abs(Math.round(x * 100) - x * 100) < 0.0001)
+  );
+}
+function notes(x: unknown) {
+  return Array.isArray(x) && x.length <= 30 && x.every(short);
+}
+export function checkAnalysis(data: unknown): Analysis | null {
+  if (!data || typeof data !== "object") return null;
+  const {
+    customer,
+    items,
+    delivery,
+    deliveryFee,
+    adjustment,
+    quotedTotal,
+    reportedPaid,
+    paymentNote,
+    changes,
+    missing,
+    reply,
+  } = data as Analysis;
   if (
-    typeof topic !== "string" ||
-    !Object.hasOwn(questions, topic) ||
-    typeof quote !== "string" ||
-    !quote.trim() ||
-    !line.includes(quote)
+    !short(customer) ||
+    !short(delivery) ||
+    !short(paymentNote) ||
+    !short(reply) ||
+    !reply.trim() ||
+    !notes(changes) ||
+    !notes(missing) ||
+    !money(deliveryFee) ||
+    !money(adjustment, true) ||
+    !money(quotedTotal) ||
+    !money(reportedPaid) ||
+    !Array.isArray(items) ||
+    items.length > 40 ||
+    !items.every(
+      (i) =>
+        i &&
+        short(i.name) &&
+        i.name.trim() &&
+        money(i.unitPrice) &&
+        (i.quantity === null ||
+          (Number.isInteger(i.quantity) &&
+            i.quantity > 0 &&
+            i.quantity <= 1000)),
+    )
   )
     return null;
-  return { topic, quote };
+  return {
+    customer,
+    items: items.map(({ name, quantity, unitPrice }) => ({
+      name,
+      quantity,
+      unitPrice,
+    })),
+    delivery,
+    deliveryFee,
+    adjustment,
+    quotedTotal,
+    reportedPaid,
+    paymentNote,
+    changes,
+    missing,
+    reply,
+  };
+}
+// Calculate estimates in santim. Missing facts stay unknown, and a payment
+// mentioned in chat never changes the merchant's ledger.
+export function estimates(a: Analysis) {
+  const cents = (n: number) => Math.round(n * 100);
+  let subtotal: number | null = a.items.length ? 0 : null;
+  for (const i of a.items) {
+    if (i.quantity === null || i.unitPrice === null) {
+      subtotal = null;
+      break;
+    }
+    if (subtotal !== null) subtotal += i.quantity * cents(i.unitPrice);
+  }
+  const calculated =
+    subtotal === null || a.deliveryFee === null || a.adjustment === null
+      ? null
+      : subtotal + cents(a.deliveryFee) + cents(a.adjustment);
+  const quoted = a.quotedTotal === null ? null : cents(a.quotedTotal);
+  const conflict =
+    calculated !== null &&
+    (calculated < 0 || (quoted !== null && quoted !== calculated));
+  const total = conflict ? null : (calculated ?? quoted);
+  const balance =
+    total === null || a.reportedPaid === null
+      ? null
+      : total - cents(a.reportedPaid);
+  return { subtotal, total, balance, conflict };
 }

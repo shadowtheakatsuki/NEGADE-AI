@@ -1219,8 +1219,8 @@ export default function Editor({
               </div>
               <small>
                 {t(
-                  "This chat stays in your browser.",
-                  "ውይይቱ በአሳሽዎ ውስጥ ብቻ ይቀመጣል።",
+                  "Orders stay in this browser. Optional AI analysis shares the full chat with OpenAI after you agree.",
+                  "ትዕዛዞች በአሳሽዎ ይቀመጣሉ። በAI ሲተነትኑ ሙሉ ውይይቱ በፈቃድዎ ወደ OpenAI ይላካል።",
                 )}
               </small>
             </>

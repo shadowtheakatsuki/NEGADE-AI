@@ -58,8 +58,8 @@ export default function Trial() {
       <div className="stack">
         <small>
           {t(
-            "Compare two sample chats, one by hand and one with NEGADÉ. Enter the final order total before payments. The timer starts when each chat opens. Results stay in this tab unless you download them.",
-            "ሁለት የትዕዛዝ ምሳሌዎችን አንዱን በእጅ ሌላውን በነጋዴ ያወዳድሩ። ክፍያ ሳይቀነስ የትዕዛዙን ድምር ያስገቡ። ውይይቱ ሲታይ ሰዓቱ ይጀምራል። ውጤቱ በዚህ ገጽ ብቻ ይቆያል።",
+            "Compare two sample chats, one by hand and one with NEGADÉ AI. Enter the final order total before payments. The timer starts when each chat opens. Results stay in this tab unless you download them.",
+            "ሁለት የትዕዛዝ ምሳሌዎችን አንዱን በእጅ ሌላውን በነጋዴ AI ያወዳድሩ። ክፍያ ሳይቀነስ የትዕዛዙን ድምር ያስገቡ። ውይይቱ ሲታይ ሰዓቱ ይጀምራል። ውጤቱ በዚህ ገጽ ብቻ ይቆያል።",
           )}
         </small>
         {runs.length === 2 ? (
@@ -73,7 +73,7 @@ export default function Trial() {
             {runs.map((r) => (
               <div key={r.task} className="between wrap">
                 <b>
-                  {r.assisted ? "NEGADÉ" : t("Manual", "በእጅ")} ·{" "}
+                  {r.assisted ? "NEGADÉ AI" : t("Manual", "በእጅ")} ·{" "}
                   {r.seconds.toFixed(1)} s
                 </b>
                 <span className={r.correct ? "accent" : "warn"}>
@@ -130,7 +130,7 @@ export default function Trial() {
               enter("");
             }}
           >
-            <b>{assisted ? "NEGADÉ" : t("Manual", "በእጅ")}</b>
+            <b>{assisted ? "NEGADÉ AI" : t("Manual", "በእጅ")}</b>
             <pre>{task.chat}</pre>
             {result && (
               <b className="accent">

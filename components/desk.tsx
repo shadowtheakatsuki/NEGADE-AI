@@ -32,6 +32,7 @@ import { Order } from "@/lib/engine";
 import { demo, blank, samples } from "@/lib/samples";
 import { defaults, Settings } from "./invoice";
 import Editor from "./editor";
+import { AiMode } from "./clarifier";
 import { Records, Inventory, Preferences, Help, Item } from "./records";
 const Lab = dynamic(() => import("./lab"), {
   loading: () => <div className="loading">Evaluation…</div>,
@@ -87,7 +88,7 @@ export default function Desk({
   sample?: number;
   page: string;
 }) {
-  const { go, t, language, toggle, toast } = useApp();
+  const { go, t, language, toggle, toast, judge } = useApp();
   const [mine, store] = useState<Store>(() =>
       page === "paste" && location.search.includes("new=1")
         ? { ...load(), selected: "" }
@@ -242,7 +243,7 @@ export default function Desk({
   ));
   const title = links.find((l) => l[0] === panel)!;
   if (sandbox && test.orders[0]?.sample !== sample)
-    return <div className="loading">NEGADÉ</div>;
+    return <div className="loading">NEGADÉ AI</div>;
   return (
     <main className={"desk " + (fold ? "fold" : "")}>
       <aside>
@@ -284,6 +285,19 @@ export default function Desk({
             <strong>{title && t(title[1], title[2])}</strong>
           </div>
           <div className="row">
+            {judge && (
+              <AiMode
+                compact
+                chat={
+                  panel === "workspace"
+                    ? order.steps
+                        .filter((step) => step.role !== "Merchant")
+                        .map((step) => step.role + ": " + step.text)
+                        .join("\n")
+                    : ""
+                }
+              />
+            )}
             <ThemeToggle />
             <button className="searchBtn" title="Search" onClick={palette}>
               <Search />

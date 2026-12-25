@@ -1,14 +1,14 @@
-# NEGADÉ · ነጋዴ
+# NEGADÉ AI · ነጋዴ
 
 **AIGen Hackathon 2026 · Local Business & Commerce · Ethiopia**
 
 Built by Nahom Tesfaye
 
-[Live app](https://negade-ai.vercel.app) · [Demo workspace](https://negade-ai.vercel.app/workspace?demo=0) · [GitHub](https://github.com/shadowtheakatsuki/NEGADE-AI) · [Evaluation](https://negade-ai.vercel.app/evaluation)
+[Live app](https://negade-ai.vercel.app) · [Try AI replies](https://negade-ai.vercel.app/#ai) · [Demo workspace](https://negade-ai.vercel.app/workspace?demo=0) · [GitHub](https://github.com/shadowtheakatsuki/NEGADE-AI) · [Evaluation](https://negade-ai.vercel.app/evaluation)
 
 ## Short description
 
-Turn a changing English or Amharic customer chat into an editable order and birr invoice. Replay any change, trace a price to its message and decide which payments to verify.
+Turn a changing English or Amharic customer chat into an editable order and birr invoice. GPT can highlight a payment claim or an unclear quantity. Edit the suggested question in either language, then verify the details before invoicing.
 
 ## Problem and local relevance
 
@@ -24,7 +24,7 @@ For a harder test, start with a bag and a cap and ask for “just two”. The ap
 
 The prototype runs deterministic TypeScript rules in the browser. The order engine uses integer santim, keeps evidence for amounts and quantities, and rebuilds the order one message at a time. Similar spelling can trigger a review suggestion. It never authorises a financial change. Codex assisted development and testing.
 
-The eight example replays use prepared steps. Pasting new text uses the local parser. The app does not import screenshots, read Telegram or WhatsApp accounts or check bank transactions. When configured, an optional GPT‑5 nano tool classifies a single message after explicit consent. NEGADÉ checks the quoted words against that message and suggests a question from a bilingual list. The model cannot change order or payment records.
+The eight example replays use prepared steps. Pasting new text uses the local parser. The app does not import screenshots, read Telegram or WhatsApp accounts or check bank transactions. With permission, GPT-6 Luna reviews the full chat for corrections, payment claims, delivery changes and missing details, then drafts a reply. The analysis leaves order and payment records unchanged.
 
 ## Evidence and limits
 
